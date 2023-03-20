@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Welefon" parent="android:Theme.Material.Light.NoActionBar" />
+
+    <style name="Theme.Translucent" parent="Theme.Welefon">
+        <item name="android:windowIsFloating">true</item>
+    </style>
+</resources>

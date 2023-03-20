@@ -1,0 +1,11 @@
+Welefon ist eine einfache und gleichzeitig moderne Telefon-App. Man kann Nummern wählen und Anrufe entgegennehmen. Alles unnötige, wie z.B. eine Anzeige der Kontaktliste, die es auch in der Kontakte-App gibt, hat Welefon nicht.
+
+Als Besonderheit hat Welefon eine Schnittstelle, über die andere Apps nahtlos in das Telefonieerlebnis eingebunden werden können. Dem Welefon-Quelltext liegt im Ordner apidemoapp ein Beispiel für die Nutzung dieser Schnittstelle bei.
+
+Über diese Schnittstelle können andere Apps die Informationen über laufende Telefonate abrufen. Wie der als Deprecated markierte PhoneStateListener von Android wird dabei auch die Telefonnummer übermittelt - bei Welefon muss man aber keine Sorge haben, dass die Schnittstelle bald entfernt wird. Zusätzlich übermittelt Welefon nicht nur Informationen zum aktiven Gespräch, sondern auch zum anderen Gespräch, das im Zustand "halten" ist.
+
+In der Gegenrichtung kann eine andere App Informationen über den Anrufer an Welefon senden. Das kann ein Anrufername, eine Aktion für weitere Informationen und ein RemoteView sein. Der übermittelte Anrufername erscheint dann wie gewohnt im Anrufbildschirm, auch wenn die Systemkontaktliste keinen Namen zu der Nummer hat. Wenn eine Aktion für weitere Informationen übermittelt wird, dann kann der Name angetippt werden, um gleich zur passenden Stelle in der anderen App zu springen.
+
+Die RemoteViews sind der Mechanismus, mit dem Widgets auf dem Homescreen ermöglicht werden. Das gleiche Prinzip ermöglicht das Einblenden von Informationen und Steuerelementen im Anrufbildschirm. Dadurch können beliebige Zusatzinformationen angezeigt werden.
+
+Natürlich ist das auch sicher: Die Welefon-Schnittstelle kann nur mit Ihrer Zustimmung genutzt werden.

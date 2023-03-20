@@ -1,0 +1,26 @@
+<resources>
+    <string name="app_name">Welefon API Demo</string>
+    <string name="missing_permission">Missing permission</string>
+    <string name="request_permission">Request permission</string>
+    <string name="unsupported_dialer">Unsupported Dialer</string>
+    <string name="communication_error">Communication Error</string>
+    <string name="no_calls">No active calls</string>
+    <string name="call_id">ID: %s</string>
+    <string name="call_remote_handle">Remote handle: %s (presentation %s)</string>
+    <string name="call_state">State: %s</string>
+    <string name="call_direction">Direction: %s</string>
+    <string name="phone_account">Phone account: %s</string>
+    <string name="action_set_name">Set caller name</string>
+    <string name="action_set_caller_action">Set caller detail action</string>
+    <string name="action_view_text">Embed a simple text view</string>
+    <string name="action_view_long">Embed a long view</string>
+    <string name="demo_activity">This Activity is part of the API Demo App. You could open anything instead.</string>
+    <string name="demo_text">This text is part of the API Demo Application</string>
+    <string name="about_title">About this Application</string>
+    <string name="about_license_text">Provided under the conditions of the %s</string>
+    <string name="about_show_details">Show details</string>
+    <string name="about_open_website">Open website</string>
+    <string name="about_open_license">Open license text</string>
+    <string name="about_contained_software">contained Software</string>
+    <string name="about_error_toast">Could not open URL</string>
+</resources>
