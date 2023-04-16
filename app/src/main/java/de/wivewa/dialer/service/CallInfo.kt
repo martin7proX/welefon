@@ -35,6 +35,7 @@ data class CallInfo(
     val phoneAccountSuggestions: List<PhoneAccountSuggestion>,
     val remotePhoneNumber: String?,
     val remoteDisplayName: String?,
+    val phoneAccountColor: Int?,
     val silenceRinging: Boolean,
     val integrationDisplayName: String?,
     val integrationDetailsAction: PendingIntent?,
@@ -54,7 +55,7 @@ data class CallInfo(
     )
 
     companion object {
-        fun fromCall(call: Call, actions: Actions): CallInfo {
+        fun fromCall(call: Call, phoneAccountColor: Int?, actions: Actions): CallInfo {
             val state = if (VERSION.SDK_INT >= VERSION_CODES.S) call.details.state else call.state
 
             return CallInfo(
@@ -74,6 +75,7 @@ data class CallInfo(
                     call.details.handle.scheme == "tel"
                 ) call.details.handle.schemeSpecificPart else null,
                 remoteDisplayName = null,
+                phoneAccountColor = phoneAccountColor,
                 silenceRinging = false,
                 integrationDisplayName = null,
                 integrationDetailsAction = null,

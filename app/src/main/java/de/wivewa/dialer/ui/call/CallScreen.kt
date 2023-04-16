@@ -67,10 +67,16 @@ fun CallScreen(
 ) {
     var overlay by remember { mutableStateOf(null as InCallScreenOverlay?) }
 
+    val (color, contentColor) =
+        if (call?.phoneAccountColor == null || call.phoneAccountColor == 0)
+            Pair(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.onPrimary)
+        else Pair(Color(call.phoneAccountColor).copy(alpha = 1f), Color.White)
+
     val heldCalls = backgroundCalls.filter { it.state == Call.STATE_HOLDING }
 
     Surface (
-        color = MaterialTheme.colorScheme.primary,
+        color = color,
+        contentColor = contentColor,
         modifier = Modifier.fillMaxSize()
     ) {
         Column (
