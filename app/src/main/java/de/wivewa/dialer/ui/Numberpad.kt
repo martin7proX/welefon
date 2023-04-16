@@ -175,7 +175,9 @@ fun NumberPad(
 
             if (lastRow.phoneAccount == null) Spacer(Modifier.weight(1.0f))
             else NumberPadButton(
-                highlight = NumberpadButtonHighlighting.SpecificColor(lastRow.phoneAccount.color),
+                highlight = lastRow.phoneAccount.color?.let {
+                    NumberpadButtonHighlighting.SpecificColor(it)
+                } ?: NumberpadButtonHighlighting.None,
                 label = NumberpadButtonLabel.Icon(Icons.Outlined.SimCard, stringResource(R.string.dialer_select_sim)),
                 subLabel = lastRow.phoneAccount.name,
                 onClick = lastRow.phoneAccount.update,
@@ -318,7 +320,7 @@ data class NumberpadLastRow(
 ) {
     data class PhoneAccount(
         val name: String,
-        val color: Int,
+        val color: Int?,
         val update: () -> Unit
     )
 }

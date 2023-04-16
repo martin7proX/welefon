@@ -32,6 +32,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -140,7 +141,11 @@ fun LazyItemScope.CallLogListItem(
                     }
                 }
 
-                if (item?.type != null)
+                if (item?.type != null) {
+                    val tint =
+                        if (item.phoneAccountColor == null || item.phoneAccountColor == 0) LocalContentColor.current
+                        else Color(item.phoneAccountColor).copy(alpha = 1f)
+
                     Icon(
                         when (item.type) {
                             CallLogItem.Type.Incoming -> Icons.Default.CallReceived
@@ -162,8 +167,10 @@ fun LazyItemScope.CallLogListItem(
                         },
                         modifier = Modifier
                             .size(40.dp)
-                            .padding(end = 8.dp)
+                            .padding(end = 8.dp),
+                        tint = tint
                     )
+                }
             }
 
             AnimatedVisibility(visible = isExpanded) {

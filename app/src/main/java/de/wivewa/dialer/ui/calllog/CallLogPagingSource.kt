@@ -17,10 +17,15 @@
 package de.wivewa.dialer.ui.calllog
 
 import android.Manifest
+import android.annotation.SuppressLint
+import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
 import android.provider.CallLog
+import android.telecom.PhoneAccountHandle
+import android.telecom.TelecomManager
 import androidx.core.content.ContextCompat
+import androidx.core.content.getSystemService
 import androidx.paging.PagingSource
 import androidx.paging.PagingState
 import de.wivewa.dialer.data.SystemContacts
@@ -32,12 +37,21 @@ class CallLogPagingSource(private val context: Context): PagingSource<CallLogPag
         class AfterItem(val id: Long, val time: Long): Key()
     }
 
+    private val telecomManager = context.getSystemService<TelecomManager>()!!
+
     override fun getRefreshKey(state: PagingState<Key, CallLogItem>): Key? =
         state.anchorPosition?.let { state.closestPageToPosition(it) }?.prevKey
 
+    @SuppressLint("MissingPermission")
     override suspend fun load(params: LoadParams<Key>): LoadResult<Key, CallLogItem> = Dispatchers.IO.invoke {
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CALL_LOG) != PackageManager.PERMISSION_GRANTED)
             return@invoke LoadResult.Error(SecurityException())
+
+        val hasMultiplePhoneAccounts = try {
+            telecomManager.callCapablePhoneAccounts.size > 1
+        } catch (ex: Exception) {
+            false
+        }
 
         val key = params.key
 
@@ -50,7 +64,9 @@ class CallLogPagingSource(private val context: Context): PagingSource<CallLogPag
             CallLog.Calls.DATE,
             CallLog.Calls.TYPE,
             CallLog.Calls.DURATION,
-            CallLog.Calls.NUMBER
+            CallLog.Calls.NUMBER,
+            CallLog.Calls.PHONE_ACCOUNT_COMPONENT_NAME,
+            CallLog.Calls.PHONE_ACCOUNT_ID
         )
 
         val (selection, selectionArgs) =
@@ -76,6 +92,8 @@ class CallLogPagingSource(private val context: Context): PagingSource<CallLogPag
             val typeColumn = cursor.getColumnIndexOrThrow(CallLog.Calls.TYPE)
             val durationColumn = cursor.getColumnIndexOrThrow(CallLog.Calls.DURATION)
             val numberColumn = cursor.getColumnIndexOrThrow(CallLog.Calls.NUMBER)
+            val phoneAccountComponentName = cursor.getColumnIndexOrThrow(CallLog.Calls.PHONE_ACCOUNT_COMPONENT_NAME)
+            val phoneAccountId = cursor.getColumnIndexOrThrow(CallLog.Calls.PHONE_ACCOUNT_ID)
 
             mutableListOf<CallLogItem>().also { list ->
                 if (cursor.moveToFirst()) do {
@@ -90,13 +108,26 @@ class CallLogPagingSource(private val context: Context): PagingSource<CallLogPag
                         else -> null
                     }
 
+                    val phoneAccountHandle = PhoneAccountHandle(
+                        ComponentName.unflattenFromString(cursor.getString(phoneAccountComponentName))!!,
+                        cursor.getString(phoneAccountId)
+                    )
+
+                    val phoneAccountColor = if (hasMultiplePhoneAccounts) try {
+                        telecomManager.getPhoneAccount(phoneAccountHandle)?.highlightColor
+                    } catch (ex: Exception) {
+                        null
+                    } else null
+
                     list.add(CallLogItem(
                         id = cursor.getLong(idColumn),
                         time = cursor.getLong(dateColumn),
                         type = type,
                         duration = cursor.getLong(durationColumn),
                         number = cursor.getString(numberColumn),
-                        contactName = null
+                        contactName = null,
+                        phoneAccountHandle = phoneAccountHandle,
+                        phoneAccountColor = phoneAccountColor
                     ))
                 } while (cursor.moveToNext())
             }.toList()

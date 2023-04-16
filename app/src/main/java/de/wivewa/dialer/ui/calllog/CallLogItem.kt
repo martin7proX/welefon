@@ -16,13 +16,17 @@
  */
 package de.wivewa.dialer.ui.calllog
 
+import android.telecom.PhoneAccountHandle
+
 data class CallLogItem (
     val id: Long,
     val time: Long,
     val type: Type?,
     val duration: Long,
     val number: String,
-    val contactName: String?
+    val contactName: String?,
+    val phoneAccountHandle: PhoneAccountHandle,
+    val phoneAccountColor: Int?
 ) {
     enum class Type {
         Incoming,
