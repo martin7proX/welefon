@@ -21,6 +21,7 @@
         <activity
             android:name=".ui.dial.MainActivity"
             android:exported="true"
+            android:screenOrientation="nosensor"
             android:theme="@style/Theme.Welefon">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -60,6 +61,7 @@
             android:taskAffinity=":call"
             android:launchMode="singleInstance"
             android:name=".ui.call.CallActivity"
+            android:screenOrientation="nosensor"
             android:showOnLockScreen="true"
             android:showWhenLocked="true"
             android:turnScreenOn="true"
