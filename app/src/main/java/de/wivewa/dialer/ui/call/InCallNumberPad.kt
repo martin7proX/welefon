@@ -20,6 +20,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.rememberScrollState
@@ -28,6 +29,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.unit.dp
@@ -62,13 +64,22 @@ fun InCallNumberPad(
     ) {
         Layout (
             modifier = Modifier
-                .clickable(onClick = onDismissRequest)
+                .clickable(
+                    onClick = onDismissRequest,
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null
+                )
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState()),
             content = {
                 Surface(
                     color = MaterialTheme.colorScheme.surfaceColorAtElevation(8.dp),
-                    contentColor = MaterialTheme.colorScheme.onSurface
+                    contentColor = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.clickable(
+                        onClick = {/* do nothing */},
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null
+                    )
                 ) {
                     NumberPad(
                         onInput = playDtmfTone,
