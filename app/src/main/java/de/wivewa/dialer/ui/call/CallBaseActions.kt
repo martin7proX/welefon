@@ -24,9 +24,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CallEnd
 import androidx.compose.material.icons.filled.PhoneEnabled
 import androidx.compose.material.icons.filled.VolumeOff
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -41,6 +45,12 @@ import de.wivewa.dialer.service.CallInfo
 fun CallBaseActions(
     call: CallInfo?
 ) {
+    val isDialing = when (call?.state) {
+        Call.STATE_CONNECTING -> true
+        Call.STATE_DIALING -> true
+        else -> false
+    }
+
     Column (
         modifier = Modifier
             .fillMaxWidth(),
@@ -73,12 +83,20 @@ fun CallBaseActions(
                 enter = scaleIn(),
                 exit = scaleOut()
             ) {
+                val shape =
+                    if (isDialing) MaterialTheme.shapes.extraLarge
+                    else FloatingActionButtonDefaults.shape
+
                 FloatingActionButton(
+                    modifier = Modifier.padding(all = 4.dp),
                     onClick = redAction,
-                    containerColor = Color.Red
+                    containerColor = Color.Red,
+                    shape = shape
                 ) {
                     Icon(Icons.Default.CallEnd, redLabel)
                 }
+
+                if (isDialing) CircularProgressIndicator(Modifier.size(64.dp), LocalContentColor.current)
             }
 
             AnimatedVisibility(
@@ -95,6 +113,7 @@ fun CallBaseActions(
                 exit = scaleOut()
             ) {
                 FloatingActionButton(
+                    modifier = Modifier.padding(all = 4.dp),
                     onClick = greenAction,
                     containerColor = Color.Green
                 ) {
