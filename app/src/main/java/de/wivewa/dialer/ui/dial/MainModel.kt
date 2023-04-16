@@ -57,6 +57,7 @@ class MainModel(application: Application): AndroidViewModel(application) {
             val callMailbox: () -> Unit,
             val phoneAccountDialog: List<PhoneAccount>?,
             val currentPhoneAccount: PhoneAccount?,
+            val hasMultiplePhoneAccounts: Boolean,
             val openPhoneAccountDialog: () -> Unit,
             val closePhoneAccountDialog: () -> Unit,
             val selectPhoneAccount: (PhoneAccount) -> Unit
@@ -134,6 +135,7 @@ class MainModel(application: Application): AndroidViewModel(application) {
                             },
                             phoneAccountDialog = if (showPhoneAccountDialog) phoneAccounts else null,
                             currentPhoneAccount = effectivePhoneAccount,
+                            hasMultiplePhoneAccounts = phoneAccounts.size > 1,
                             openPhoneAccountDialog = {
                                 if (otherPhoneAccount == null) showPhoneAccountDialogLive.value = true
                                 else currentPhoneAccountLive.value = otherPhoneAccount.accountHandle

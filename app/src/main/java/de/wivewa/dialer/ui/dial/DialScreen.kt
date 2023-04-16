@@ -141,7 +141,8 @@ fun DialScreen(screen: MainModel.State.Dialpad) {
                         phoneAccount = screen.currentPhoneAccount?.let { phoneAccount ->
                             NumberpadLastRow.PhoneAccount(
                                 phoneAccount.label.toString(),
-                                phoneAccount.highlightColor,
+                                if (screen.hasMultiplePhoneAccounts) phoneAccount.highlightColor
+                                else null,
                                 screen.openPhoneAccountDialog
                             )
                         }
