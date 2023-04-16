@@ -120,6 +120,13 @@ class CallService: ConnectedInCallService() {
             }
         }
 
+        val phoneAccount = telecomManager.getPhoneAccount(call.details.accountHandle)
+        val phoneAccounts = telecomManager.callCapablePhoneAccounts
+
+        val phoneAccountColor =
+            if (phoneAccounts.size > 1) phoneAccount.highlightColor
+            else null
+
         val actions = CallInfo.Actions(
             answer = { call.answer(0) },
             reject = { call.reject(false, null) },
@@ -150,7 +157,7 @@ class CallService: ConnectedInCallService() {
             selectPhoneAccount = { call.phoneAccountSelected(it, false) }
         )
 
-        val callInfo = CallInfo.fromCall(call, actions)
+        val callInfo = CallInfo.fromCall(call, phoneAccountColor, actions)
         val callMeta = CallMeta(info = callInfo, scope = scope)
 
         currentCalls.update { it + Pair(call, callMeta) }
