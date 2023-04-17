@@ -21,6 +21,7 @@ import android.content.ClipboardManager
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.telecom.TelecomManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
@@ -78,11 +79,10 @@ class CallLogActivity: ComponentActivity() {
                     )
                 )
             },
-            dialNumber = {
+            dialNumber = { number, handle ->
                 startActivity(
-                    Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", it, null))
-                        .addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
-                        .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                    Intent(Intent.ACTION_CALL, Uri.fromParts("tel", number, null))
+                        .putExtra(TelecomManager.EXTRA_PHONE_ACCOUNT_HANDLE, handle)
                         .setPackage(packageName)
                 )
             }
