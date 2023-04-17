@@ -171,6 +171,8 @@ fun NumberPad(
                 ) {
                     Icon(Icons.Default.Phone, stringResource(R.string.dialer_start_call))
                 }
+
+                if (lastRow.showOngoingCall) CircularProgressIndicator(Modifier.size(56.dp), MaterialTheme.colorScheme.onPrimary)
             }
 
             if (lastRow.phoneAccount == null) Spacer(Modifier.weight(1.0f))
@@ -316,7 +318,8 @@ data class NumberpadLastRow(
     val startCall: () -> Unit,
     val delete: () -> Unit,
     val deleteAll: () -> Unit,
-    val phoneAccount: PhoneAccount?
+    val phoneAccount: PhoneAccount?,
+    val showOngoingCall: Boolean
 ) {
     data class PhoneAccount(
         val name: String,

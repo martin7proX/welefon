@@ -145,7 +145,8 @@ fun DialScreen(screen: MainModel.State.Dialpad) {
                                 else null,
                                 screen.openPhoneAccountDialog
                             )
-                        }
+                        },
+                        showOngoingCall = screen.hasOngoingCall && screen.value.text.isEmpty()
                     )
                 ) else Spacer(Modifier.height((
                         (WindowInsets.ime.getBottom(LocalDensity.current) -
