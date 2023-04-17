@@ -35,6 +35,7 @@ import de.wivewa.dialer.R
 import de.wivewa.dialer.data.PhoneAccounts
 import de.wivewa.dialer.data.SystemContacts
 import de.wivewa.dialer.extensions.placeCallAndWait
+import de.wivewa.dialer.service.CallService
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.channels.Channel
@@ -58,6 +59,7 @@ class MainModel(application: Application): AndroidViewModel(application) {
             val phoneAccountDialog: List<PhoneAccount>?,
             val currentPhoneAccount: PhoneAccount?,
             val hasMultiplePhoneAccounts: Boolean,
+            val hasOngoingCall: Boolean,
             val openPhoneAccountDialog: () -> Unit,
             val closePhoneAccountDialog: () -> Unit,
             val selectPhoneAccount: (PhoneAccount) -> Unit
@@ -90,6 +92,8 @@ class MainModel(application: Application): AndroidViewModel(application) {
     private val currentPhoneAccountLive = MutableStateFlow<PhoneAccountHandle?>(null)
     private val showPhoneAccountDialogLive = MutableStateFlow(false)
 
+    private val hasCallsLive = CallService.currentCalls.map { it.isNotEmpty() }.distinctUntilChanged()
+
     val status: Flow<State> = hasRole
         .distinctUntilChanged()
         .transformLatest @SuppressLint("MissingPermission") { hasRole ->
@@ -98,8 +102,11 @@ class MainModel(application: Application): AndroidViewModel(application) {
 
                 emitAll(
                     combine(
-                        valueLive, valueContact, phoneAccountsLive, currentPhoneAccountLive, showPhoneAccountDialogLive
-                    ) { value, contact, phoneAccounts, currentPhoneAccount, showPhoneAccountDialog ->
+                        valueLive, valueContact, phoneAccountsLive, currentPhoneAccountLive,
+                        combine(showPhoneAccountDialogLive, hasCallsLive) { a, b -> Pair(a, b) }
+                    ) { value, contact, phoneAccounts, currentPhoneAccount, multi1 ->
+                        val (showPhoneAccountDialog, hasCalls) = multi1
+
                         val effectivePhoneAccount =
                             currentPhoneAccount.let { handle ->
                                 phoneAccounts.find { it.accountHandle == currentPhoneAccount }
@@ -124,6 +131,7 @@ class MainModel(application: Application): AndroidViewModel(application) {
                                 val text = value.text
 
                                 if (text.isNotBlank()) startDial(value.text)
+                                else if (hasCalls) viewModelScope.launch { activityCommandChannelInternal.send(ActivityCommand.LaunchCallScreen) }
                                 else viewModelScope.launch { activityCommandChannelInternal.send(ActivityCommand.LaunchContacts) }
                             },
                             callMailbox = {
@@ -136,6 +144,7 @@ class MainModel(application: Application): AndroidViewModel(application) {
                             phoneAccountDialog = if (showPhoneAccountDialog) phoneAccounts else null,
                             currentPhoneAccount = effectivePhoneAccount,
                             hasMultiplePhoneAccounts = phoneAccounts.size > 1,
+                            hasOngoingCall = hasCalls,
                             openPhoneAccountDialog = {
                                 if (otherPhoneAccount == null) showPhoneAccountDialogLive.value = true
                                 else currentPhoneAccountLive.value = otherPhoneAccount.accountHandle
