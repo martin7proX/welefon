@@ -80,7 +80,7 @@ class StartCallModel(application: Application): AndroidViewModel(application) {
 
                     statusInternal.update { null }
 
-                    if (telecomManager.placeCallAndWait(data, null, extras)) {
+                    if (telecomManager.placeCallAndWait(data, intent.extras, extras)) {
                         activityCommandChannelInternal.send(ActivityCommand.SwitchToCallScreen)
                     }
                 } else {

@@ -16,6 +16,7 @@
  */
 package de.wivewa.dialer.ui.calllog
 
+import android.telecom.PhoneAccountHandle
 import de.wivewa.dialer.R
 import android.text.format.DateUtils
 import androidx.compose.animation.AnimatedVisibility
@@ -192,12 +193,12 @@ fun LazyItemScope.CallLogListItem(
                             horizontalArrangement = Arrangement.End,
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            TextButton(onClick = { actions.dialNumber(item.number) }) {
-                                Text(stringResource(R.string.call_log_action_call))
-                            }
-
                             TextButton(onClick = { actions.copyNumberToClipboard(item.number) }) {
                                 Text(stringResource(R.string.call_log_action_clipboard))
+                            }
+
+                            Button(onClick = { actions.dialNumber(item.number, item.phoneAccountHandle) }) {
+                                Text(stringResource(R.string.call_log_action_call))
                             }
                         }
                     }
@@ -209,5 +210,5 @@ fun LazyItemScope.CallLogListItem(
 
 class CallLogItemActions(
     val copyNumberToClipboard: (String) -> Unit,
-    val dialNumber: (String) -> Unit
+    val dialNumber: (String, PhoneAccountHandle) -> Unit
 )
