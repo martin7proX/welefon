@@ -38,7 +38,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.paging.compose.LazyPagingItems
-import androidx.paging.compose.items
+import androidx.paging.compose.itemKey
 
 @Composable
 fun CallLogList(
@@ -56,13 +56,18 @@ fun CallLogList(
         modifier = modifier,
         state = listState
     ) {
-        items(list, key = { it.id }) {
+        items(
+            count = list.itemCount,
+            key = list.itemKey { it.id }
+        ) { index ->
+            val item = list[index]
+
             CallLogListItem(
-                item = it,
+                item = item,
                 now = now,
-                isExpanded = it?.id == expandedCallId,
+                isExpanded = item?.id == expandedCallId,
                 onUpdateExpanded = { expand ->
-                    if (expand) updateExpandedCallId(it?.id)
+                    if (expand) updateExpandedCallId(item?.id)
                     else updateExpandedCallId(null)
                 },
                 actions = actions
