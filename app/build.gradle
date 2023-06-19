@@ -55,6 +55,7 @@ dependencies {
     implementation 'androidx.compose.material3:material3:1.1.1'
     implementation 'androidx.compose.material:material-icons-extended:1.4.3'
     implementation 'androidx.paging:paging-compose:3.2.0-rc01'
+    implementation 'androidx.work:work-runtime-ktx:2.8.1'
     implementation(project(path: ':wivewadialerserver'))
     implementation(project(path: ':wivewadialerintegration'))
     testImplementation 'junit:junit:4.13.2'

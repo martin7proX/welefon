@@ -51,6 +51,10 @@
     <string name="call_log_clear_title">Clear call log</string>
     <string name="call_log_clear_text">Do you want to clear the call log?</string>
     <string name="call_log_clear_confirm">Clear</string>
+    <string name="call_log_export_title">Export call log</string>
+    <string name="call_log_export_toast_start">Export started</string>
+    <string name="call_log_export_toast_failed">Export failed</string>
+    <string name="call_log_export_toast_finished">Export finished</string>
     <string name="settings_title">Settings</string>
     <string name="settings_api_title">Phone Integration</string>
     <string name="settings_api_text">The selected Apps are informed about your calls

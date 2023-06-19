@@ -18,6 +18,7 @@ package de.wivewa.dialer.ui.calllog
 
 import android.content.ClipData
 import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -30,6 +31,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ClearAll
+import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.*
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -43,9 +45,11 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.paging.compose.collectAsLazyPagingItems
+import androidx.work.WorkManager
 import de.wivewa.dialer.R
 import de.wivewa.dialer.theme.WivewaDialerTheme
 import de.wivewa.dialer.ui.Common
+import de.wivewa.dialer.work.ExportCallLogWorker
 import kotlinx.coroutines.launch
 
 class CallLogActivity: ComponentActivity() {
@@ -54,6 +58,15 @@ class CallLogActivity: ComponentActivity() {
     private val requestPermissions = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { model.recheckPermission() }
+
+    private val requestExport = registerForActivityResult(
+        object: ActivityResultContracts.CreateDocument("text/json") {
+            override fun createIntent(context: Context, input: String): Intent =
+                super.createIntent(context, input).addCategory(Intent.CATEGORY_OPENABLE)
+        }
+    ) { uri ->
+        if (uri != null) ExportCallLogWorker.enqueue(WorkManager.getInstance(this), uri)
+    }
 
     @OptIn(ExperimentalMaterial3Api::class)
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -106,6 +119,17 @@ class CallLogActivity: ComponentActivity() {
                                         Icon(
                                             Icons.Default.ClearAll,
                                             stringResource(R.string.call_log_clear_title)
+                                        )
+                                    }
+                                }
+
+                                AnimatedVisibility(visible = status is CallLogModel.Status.Ready) {
+                                    IconButton(onClick = {
+                                        requestExport.launch("welefon-call-log.json")
+                                    }) {
+                                        Icon(
+                                            Icons.Default.Save,
+                                            stringResource(R.string.call_log_export_title)
                                         )
                                     }
                                 }
