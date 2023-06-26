@@ -18,6 +18,10 @@ Of course this is safe and secure: The Welefon API can only be used with your pe
 
 take a look at ``app/src/main/play/en-US/listing/phoneScreenshots``
 
+## Download
+
+<https://f-droid.org/en/packages/de.wivewa.dialer/>
+
 ## License
 
 ```
