@@ -14,6 +14,10 @@ This APIs provide many possibilites. One is the integration with the phone syste
 
 Of course this is safe and secure: The Welefon API can only be used with your permission.
 
+[<img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png"
+     alt="Get it on F-Droid"
+     height="80">](https://f-droid.org/packages/de.wivewa.dialer/)
+
 ## Screenshots
 
 take a look at ``app/src/main/play/en-US/listing/phoneScreenshots``
