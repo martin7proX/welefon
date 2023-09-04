@@ -16,9 +16,12 @@
  */
 package de.wivewa.dialer.ui.call
 
+import android.app.ActivityOptions
 import android.app.KeyguardManager
 import android.app.PendingIntent
 import android.content.Intent
+import android.os.Build.VERSION
+import android.os.Build.VERSION_CODES
 import android.os.Bundle
 import android.os.PowerManager
 import android.telecom.PhoneAccount
@@ -110,7 +113,15 @@ class CallActivity: ComponentActivity() {
     private fun getPhoneAccount(handle: PhoneAccountHandle): PhoneAccount = telecomManager!!.getPhoneAccount(handle)
 
     private fun onShowExternalCallerDetails(intent: PendingIntent) {
-        afterKeyguardUnlock { intent.send() }
+        afterKeyguardUnlock {
+            if (VERSION.SDK_INT >= VERSION_CODES.UPSIDE_DOWN_CAKE) intent.send(
+                ActivityOptions.makeBasic()
+                    .also {
+                        it.pendingIntentBackgroundActivityStartMode = ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED
+                    }
+                    .toBundle()
+            ) else intent.send()
+        }
     }
 
     private fun afterKeyguardUnlock(action: () -> Unit) {
