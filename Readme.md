@@ -26,7 +26,7 @@ take a look at ``app/src/main/play/en-US/listing/phoneScreenshots``
 
 ```
 wivewa-dialer-android - a dialer application for Android with APIs
-Copyright (C) 2023 Jonas Lochmann
+Copyright (C) 2023 - 2024 Jonas Lochmann
 
 This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
