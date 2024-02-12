@@ -1,6 +1,6 @@
 /*
  * wivewa-dialer-android - a dialer application for Android with APIs
- * Copyright (C) 2023 Jonas Lochmann
+ * Copyright (C) 2023 - 2024 Jonas Lochmann
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -92,8 +92,8 @@ class CallLogPagingSource(private val context: Context): PagingSource<CallLogPag
             val typeColumn = cursor.getColumnIndexOrThrow(CallLog.Calls.TYPE)
             val durationColumn = cursor.getColumnIndexOrThrow(CallLog.Calls.DURATION)
             val numberColumn = cursor.getColumnIndexOrThrow(CallLog.Calls.NUMBER)
-            val phoneAccountComponentName = cursor.getColumnIndexOrThrow(CallLog.Calls.PHONE_ACCOUNT_COMPONENT_NAME)
-            val phoneAccountId = cursor.getColumnIndexOrThrow(CallLog.Calls.PHONE_ACCOUNT_ID)
+            val phoneAccountComponentNameColumn = cursor.getColumnIndexOrThrow(CallLog.Calls.PHONE_ACCOUNT_COMPONENT_NAME)
+            val phoneAccountIdColumn = cursor.getColumnIndexOrThrow(CallLog.Calls.PHONE_ACCOUNT_ID)
 
             mutableListOf<CallLogItem>().also { list ->
                 if (cursor.moveToFirst()) do {
@@ -108,12 +108,18 @@ class CallLogPagingSource(private val context: Context): PagingSource<CallLogPag
                         else -> null
                     }
 
-                    val phoneAccountHandle = PhoneAccountHandle(
-                        ComponentName.unflattenFromString(cursor.getString(phoneAccountComponentName))!!,
-                        cursor.getString(phoneAccountId)
-                    )
+                    val phoneAccountComponentName = cursor.getString(phoneAccountComponentNameColumn)?.let {
+                        ComponentName.unflattenFromString(it)
+                    }
 
-                    val phoneAccountColor = if (hasMultiplePhoneAccounts) try {
+                    val phoneAccountId = cursor.getString(phoneAccountIdColumn)
+
+                    val phoneAccountHandle =
+                        if (phoneAccountComponentName != null && phoneAccountId != null)
+                            PhoneAccountHandle(phoneAccountComponentName, phoneAccountId)
+                        else null
+
+                    val phoneAccountColor = if (hasMultiplePhoneAccounts && phoneAccountHandle != null) try {
                         telecomManager.getPhoneAccount(phoneAccountHandle)?.highlightColor
                     } catch (ex: Exception) {
                         null
