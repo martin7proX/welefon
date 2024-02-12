@@ -1,6 +1,6 @@
 /*
  * wivewa-dialer-android - a dialer application for Android with APIs
- * Copyright (C) 2023 Jonas Lochmann
+ * Copyright (C) 2023 - 2024 Jonas Lochmann
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -215,5 +215,5 @@ fun LazyItemScope.CallLogListItem(
 
 class CallLogItemActions(
     val copyNumberToClipboard: (String) -> Unit,
-    val dialNumber: (String, PhoneAccountHandle) -> Unit
+    val dialNumber: (String, PhoneAccountHandle?) -> Unit
 )
