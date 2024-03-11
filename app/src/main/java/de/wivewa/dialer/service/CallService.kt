@@ -1,6 +1,6 @@
 /*
  * wivewa-dialer-android - a dialer application for Android with APIs
- * Copyright (C) 2023 Jonas Lochmann
+ * Copyright (C) 2023 - 2024 Jonas Lochmann
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -36,6 +36,7 @@ import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.consumeEach
 import kotlinx.coroutines.flow.*
+import java.util.concurrent.atomic.AtomicBoolean
 
 class CallService: ConnectedInCallService() {
     companion object {
@@ -124,8 +125,10 @@ class CallService: ConnectedInCallService() {
         val phoneAccounts = telecomManager.callCapablePhoneAccounts
 
         val phoneAccountColor =
-            if (phoneAccounts.size > 1) phoneAccount.highlightColor
+            if (phoneAccounts.size > 1) phoneAccount?.highlightColor
             else null
+
+        val didSelectPhoneAccount = AtomicBoolean(false)
 
         val actions = CallInfo.Actions(
             answer = { call.answer(0) },
@@ -154,7 +157,19 @@ class CallService: ConnectedInCallService() {
                 }
             },
             disconnect = { call.disconnect() },
-            selectPhoneAccount = { call.phoneAccountSelected(it, false) }
+            selectPhoneAccount = { selectedHandle ->
+                val selectedAccount = telecomManager.getPhoneAccount(selectedHandle)
+
+                call.phoneAccountSelected(selectedHandle, false)
+
+                if (!didSelectPhoneAccount.getAndSet(true)) currentCalls.update { map ->
+                    map.update(call) { meta ->
+                        meta.copy(
+                            info = meta.info.copy(phoneAccountColor = selectedAccount.highlightColor)
+                        )
+                    }
+                }
+            }
         )
 
         val callInfo = CallInfo.fromCall(call, phoneAccountColor, actions)
