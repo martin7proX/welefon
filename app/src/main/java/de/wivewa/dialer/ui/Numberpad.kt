@@ -1,6 +1,6 @@
 /*
  * wivewa-dialer-android - a dialer application for Android with APIs
- * Copyright (C) 2023 Jonas Lochmann
+ * Copyright (C) 2023 - 2024 Jonas Lochmann
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -50,7 +50,7 @@ fun NumberPad(
     allowPlus: Boolean
 ) {
     DynamicPaddingColumn(maxPadding = 48.dp) {
-        Row {
+        NumberPadRow {
             NumberPadButton(
                 highlight = NumberpadButtonHighlighting.Color,
                 label = NumberpadButtonLabel.Text("1"),
@@ -76,7 +76,7 @@ fun NumberPad(
             )
         }
 
-        Row {
+        NumberPadRow {
             NumberPadButton(
                 highlight = NumberpadButtonHighlighting.Color,
                 label = NumberpadButtonLabel.Text("4"),
@@ -102,7 +102,7 @@ fun NumberPad(
             )
         }
 
-        Row {
+        NumberPadRow {
             NumberPadButton(
                 highlight = NumberpadButtonHighlighting.Color,
                 label = NumberpadButtonLabel.Text("7"),
@@ -128,7 +128,7 @@ fun NumberPad(
             )
         }
 
-        Row {
+        NumberPadRow {
             NumberPadButton(
                 highlight = NumberpadButtonHighlighting.None,
                 label = NumberpadButtonLabel.Text("*"),
@@ -187,6 +187,14 @@ fun NumberPad(
             )
         }
     }
+}
+
+@Composable
+fun NumberPadRow(content: @Composable RowScope.() -> Unit) {
+    Row(
+        content = content,
+        horizontalArrangement = Arrangement.Absolute.Left
+    )
 }
 
 @OptIn(ExperimentalFoundationApi::class)
