@@ -1,6 +1,6 @@
 /*
  * wivewa-dialer-android - a dialer application for Android with APIs
- * Copyright (C) 2023 Jonas Lochmann
+ * Copyright (C) 2023 - 2024 Jonas Lochmann
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -33,6 +33,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import de.wivewa.dialer.ui.NumberPad
 import de.wivewa.dialer.ui.NumberpadLastRow
@@ -107,7 +108,10 @@ fun DialScreen(screen: MainModel.State.Dialpad) {
                         focusedIndicatorColor = Color.Unspecified,
                         unfocusedIndicatorColor = Color.Unspecified
                     ),
-                    textStyle = MaterialTheme.typography.headlineMedium.copy(textAlign = TextAlign.Center)
+                    textStyle = MaterialTheme.typography.headlineMedium.copy(
+                        textAlign = TextAlign.Center,
+                        textDirection = TextDirection.Ltr
+                    )
                 )
 
                 if (!WindowInsets.isImeVisible) NumberPad(
