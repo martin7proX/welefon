@@ -1,2 +1,3 @@
-- fix crashes when opening the call log
+- fix issue during the phone account selection
+- fix issues with rtl languages
 - maintenance
