@@ -1,6 +1,6 @@
 /*
  * wivewa-dialer-android - a dialer application for Android with APIs
- * Copyright (C) 2023 Jonas Lochmann
+ * Copyright (C) 2023 - 2024 Jonas Lochmann
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -25,7 +25,6 @@ import android.os.Handler
 import android.os.Looper
 import android.provider.CallLog
 import android.telecom.TelecomManager
-import androidx.compose.foundation.lazy.LazyListState
 import androidx.core.content.ContextCompat
 import androidx.core.content.getSystemService
 import androidx.lifecycle.AndroidViewModel
@@ -46,7 +45,7 @@ class CallLogModel(application: Application): AndroidViewModel(application) {
     }
 
     sealed class Status {
-        class Ready(val listState: LazyListState): Status()
+        object Ready: Status()
         object Empty: Status()
         class MissingPermission(val requestPermission: () -> Unit): Status()
     }
@@ -146,8 +145,6 @@ class CallLogModel(application: Application): AndroidViewModel(application) {
                     observer
                 )
 
-                val listState = LazyListState()
-
                 while (true) {
                     val hasData = Dispatchers.IO.invoke {
                         getApplication<Application>().contentResolver.query(
@@ -158,7 +155,7 @@ class CallLogModel(application: Application): AndroidViewModel(application) {
                         )?.use { it.moveToFirst() } ?: false
                     }
 
-                    if (hasData) statusInternal.value = Status.Ready(listState)
+                    if (hasData) statusInternal.value = Status.Ready
                     else statusInternal.value = Status.Empty
 
                     changeNotificationChannel.receive()

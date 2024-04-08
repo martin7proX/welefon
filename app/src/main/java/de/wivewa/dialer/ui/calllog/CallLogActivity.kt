@@ -1,6 +1,6 @@
 /*
  * wivewa-dialer-android - a dialer application for Android with APIs
- * Copyright (C) 2023 Jonas Lochmann
+ * Copyright (C) 2023 - 2024 Jonas Lochmann
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -153,7 +153,6 @@ class CallLogActivity: ComponentActivity() {
                         CallLogModel.Status.Empty -> EmptyCallLog(modifier = modifier)
                         is CallLogModel.Status.Ready -> CallLogList(
                             modifier = modifier,
-                            listState = screen.listState,
                             list = list,
                             now = now,
                             expandedCallId = expendedCallId,
