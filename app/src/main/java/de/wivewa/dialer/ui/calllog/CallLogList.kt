@@ -26,7 +26,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyItemScope
-import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -44,7 +43,6 @@ import androidx.paging.compose.itemKey
 fun CallLogList(
     modifier: Modifier,
     list: LazyPagingItems<CallLogItem>,
-    listState: LazyListState,
     expandedCallId: Long?,
     updateExpandedCallId: (Long?) -> Unit,
     actions: CallLogItemActions,
@@ -53,8 +51,7 @@ fun CallLogList(
     LazyColumn (
         verticalArrangement = Arrangement.spacedBy(8.dp),
         contentPadding = PaddingValues(8.dp),
-        modifier = modifier,
-        state = listState
+        modifier = modifier
     ) {
         items(
             count = list.itemCount,
