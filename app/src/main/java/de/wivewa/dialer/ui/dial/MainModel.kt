@@ -1,6 +1,6 @@
 /*
  * wivewa-dialer-android - a dialer application for Android with APIs
- * Copyright (C) 2023 Jonas Lochmann
+ * Copyright (C) 2023 - 2024 Jonas Lochmann
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -55,6 +55,7 @@ class MainModel(application: Application): AndroidViewModel(application) {
             val contactName: String?,
             val updateValue: (TextFieldValue) -> Unit,
             val startDial: () -> Unit,
+            val launchCallLog: () -> Unit,
             val callMailbox: () -> Unit,
             val phoneAccountDialog: List<PhoneAccount>?,
             val currentPhoneAccount: PhoneAccount?,
@@ -70,6 +71,7 @@ class MainModel(application: Application): AndroidViewModel(application) {
         object RequestRole: ActivityCommand()
         object LaunchCallScreen: ActivityCommand()
         object LaunchContacts: ActivityCommand()
+        object LaunchCallLog: ActivityCommand()
     }
 
     private val roleManager = application.getSystemService<RoleManager>()!!
@@ -132,7 +134,11 @@ class MainModel(application: Application): AndroidViewModel(application) {
 
                                 if (text.isNotBlank()) startDial(value.text)
                                 else if (hasCalls) viewModelScope.launch { activityCommandChannelInternal.send(ActivityCommand.LaunchCallScreen) }
-                                else viewModelScope.launch { activityCommandChannelInternal.send(ActivityCommand.LaunchContacts) }
+                            },
+                            launchCallLog = {
+                                viewModelScope.launch {
+                                    activityCommandChannelInternal.send(ActivityCommand.LaunchCallLog)
+                                }
                             },
                             callMailbox = {
                                 try {

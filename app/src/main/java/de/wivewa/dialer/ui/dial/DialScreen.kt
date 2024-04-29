@@ -37,6 +37,7 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import de.wivewa.dialer.ui.NumberPad
 import de.wivewa.dialer.ui.NumberpadLastRow
+import de.wivewa.dialer.ui.NumberpadLastRowActionButton
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -114,6 +115,9 @@ fun DialScreen(screen: MainModel.State.Dialpad) {
                     )
                 )
 
+                val isNumberEmpty = screen.value.text.isEmpty()
+                val showOngoingCall = screen.hasOngoingCall && isNumberEmpty
+
                 if (!WindowInsets.isImeVisible) NumberPad(
                     allowPlus = true,
                     onInput = {
@@ -139,7 +143,9 @@ fun DialScreen(screen: MainModel.State.Dialpad) {
                     },
                     onMailbox = screen.callMailbox,
                     lastRow = NumberpadLastRow(
-                        startCall = screen.startDial,
+                        action =
+                        if (isNumberEmpty && !showOngoingCall) NumberpadLastRowActionButton.LaunchCallLog(screen.launchCallLog)
+                        else NumberpadLastRowActionButton.StartCall(screen.startDial),
                         delete = inputDelete,
                         deleteAll = { screen.updateValue(TextFieldValue()) },
                         phoneAccount = screen.currentPhoneAccount?.let { phoneAccount ->
@@ -150,7 +156,7 @@ fun DialScreen(screen: MainModel.State.Dialpad) {
                                 screen.openPhoneAccountDialog
                             )
                         },
-                        showOngoingCall = screen.hasOngoingCall && screen.value.text.isEmpty()
+                        showOngoingCall = showOngoingCall
                     )
                 ) else Spacer(Modifier.height((
                         (WindowInsets.ime.getBottom(LocalDensity.current) -

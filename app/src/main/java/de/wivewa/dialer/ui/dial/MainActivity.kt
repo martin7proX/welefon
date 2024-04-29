@@ -1,6 +1,6 @@
 /*
  * wivewa-dialer-android - a dialer application for Android with APIs
- * Copyright (C) 2023 Jonas Lochmann
+ * Copyright (C) 2023 - 2024 Jonas Lochmann
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -29,7 +29,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -80,6 +79,7 @@ class MainActivity : ComponentActivity() {
                         } catch (ex: ActivityNotFoundException) {
                             // ignore
                         }
+                        MainModel.ActivityCommand.LaunchCallLog -> launchCallLog()
                     }
                 }
             }
@@ -106,13 +106,6 @@ class MainActivity : ComponentActivity() {
                             },
                             colors = Common.topAppBarColors(),
                             actions = {
-                                IconButton(onClick = ::launchCallLog) {
-                                    Icon(
-                                        Icons.Default.History,
-                                        stringResource(R.string.call_log_title)
-                                    )
-                                }
-
                                 IconButton(onClick = ::launchSettings) {
                                     Icon(
                                         Icons.Default.Settings,
