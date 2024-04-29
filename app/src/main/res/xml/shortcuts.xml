@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="calllog"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher_call_log"
+        android:shortcutShortLabel="@string/call_log_title"
+        android:shortcutLongLabel="@string/call_log_title">
+
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="de.wivewa.dialer"
+            android:targetClass="de.wivewa.dialer.ui.calllog.CallLogActivity" />
+
+    </shortcut>
+</shortcuts>
