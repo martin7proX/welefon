@@ -61,6 +61,8 @@
         und können Anfruferinformationen bereitstellen, die in der Telefonieoberfläche integriert werden
     </string>
     <string name="settings_api_empty">Sie haben keine App installiert, die als Integration aktiviert werden kann</string>
+    <string name="settings_auto_audio_title">AA-Modus</string>
+    <string name="settings_auto_audio_description">Im AA-Modus wird versucht, die Audioeingabe und Audioausgabe auf Ihr Gerät umzustellen, wenn Sie am Gerät abheben</string>
     <string name="contacts_title">Kontakte</string>
     <string name="contacts_error_toast">Aufruf fehlgeschlagen</string>
     <string name="api_request_text_prefix">Zulassen, dass</string>>

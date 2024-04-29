@@ -27,6 +27,7 @@ import androidx.core.content.getSystemService
 import de.wivewa.android.integration.dialer.CallExtras
 import de.wivewa.android.integration.dialer.server.service.ConnectedInCallService
 import de.wivewa.dialer.BuildConfig
+import de.wivewa.dialer.data.AppSettings
 import de.wivewa.dialer.data.SystemContacts
 import de.wivewa.dialer.extensions.areBitsSet
 import de.wivewa.dialer.extensions.update
@@ -79,6 +80,7 @@ class CallService: ConnectedInCallService() {
     private val currentCallInfoList = currentCalls.map { it.values.map { it.info } }
     private val callAudio = MutableStateFlow(null as CallAudio?)
     private lateinit var telecomManager: TelecomManager
+    private lateinit var settings: AppSettings
 
     override fun onCreate() {
         super.onCreate()
@@ -91,6 +93,7 @@ class CallService: ConnectedInCallService() {
         currentCallAudioNested.value = callAudio
 
         telecomManager = getSystemService()!!
+        settings = AppSettings.with(application)
 
         scope.launch { RingingCallNotification.process(this@CallService, currentCallInfoList) }
         scope.launch { CurrentCallNotification.process(this@CallService, currentCallInfoList) }
@@ -129,9 +132,14 @@ class CallService: ConnectedInCallService() {
             else null
 
         val didSelectPhoneAccount = AtomicBoolean(false)
+        val didAnswerManually = AtomicBoolean(false)
+        val didSwitchAudioRoute = AtomicBoolean(false)
 
         val actions = CallInfo.Actions(
-            answer = { call.answer(0) },
+            answer = {
+                didAnswerManually.set(true)
+                call.answer(0)
+            },
             reject = { call.reject(false, null) },
             silenceRinger = {
                 currentCalls.update { map ->
@@ -186,6 +194,17 @@ class CallService: ConnectedInCallService() {
                         meta.copy(
                             info = meta.info.copy(state = state)
                         )
+                    }
+                }
+
+                if (
+                    state == Call.STATE_ACTIVE &&
+                    didAnswerManually.get() &&
+                    !didSwitchAudioRoute.getAndSet(true) &&
+                    settings.autoAudioMode
+                ) {
+                    callAudio.value?.availableRoutes?.firstOrNull()?.also {
+                        useAudioRoute(it)
                     }
                 }
             }
