@@ -1,6 +1,6 @@
 /*
  * wivewa-dialer-android - a dialer application for Android with APIs
- * Copyright (C) 2023 Jonas Lochmann
+ * Copyright (C) 2023 - 2024 Jonas Lochmann
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -32,6 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import de.wivewa.dialer.R
+import de.wivewa.dialer.data.AppSettings
 import de.wivewa.dialer.theme.WivewaDialerTheme
 import de.wivewa.dialer.ui.Common
 import de.wivewa.dialer.ui.about.AboutCard
@@ -45,6 +46,7 @@ class SettingsActivity: ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         val about = AppInfo.create(this)
+        val settings = AppSettings.with(application)
 
         setContent {
             WivewaDialerTheme {
@@ -71,6 +73,8 @@ class SettingsActivity: ComponentActivity() {
                             grantAccess = { model.grantAccess(it) },
                             revokeAccess = { model.revokeAccess(it) }
                         )
+
+                        AutoAudioCard(settings = settings)
 
                         AboutCard(info = about)
                     }
