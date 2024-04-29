@@ -1,6 +1,7 @@
 <resources>
     <string name="app_name">Welefon</string>
     <string name="generic_cancel">Cancel</string>
+    <string name="generic_back">Back</string>
     <string name="call_unknown_caller">Unknown Caller</string>
     <string name="call_conference">Conference</string>
     <string name="notification_channel_ringing_call_title">incoming calls</string>
