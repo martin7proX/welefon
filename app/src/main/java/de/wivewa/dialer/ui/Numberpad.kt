@@ -21,6 +21,7 @@ import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.outlined.Backspace
 import androidx.compose.material.icons.outlined.SimCard
@@ -165,11 +166,14 @@ fun NumberPad(
 
             Box(Modifier.weight(1.0f), contentAlignment = Alignment.Center) {
                 FloatingActionButton(
-                    onClick = lastRow.startCall,
+                    onClick = lastRow.action.onClick,
                     shape = MaterialTheme.shapes.extraLarge,
                     containerColor = MaterialTheme.colorScheme.primary
                 ) {
-                    Icon(Icons.Default.Phone, stringResource(R.string.dialer_start_call))
+                    when (lastRow.action) {
+                        is NumberpadLastRowActionButton.StartCall -> Icon(Icons.Default.Phone, stringResource(R.string.dialer_start_call))
+                        is NumberpadLastRowActionButton.LaunchCallLog -> Icon(Icons.Default.History, stringResource(R.string.call_log_title))
+                    }
                 }
 
                 if (lastRow.showOngoingCall) CircularProgressIndicator(Modifier.size(56.dp), MaterialTheme.colorScheme.onPrimary)
@@ -323,7 +327,7 @@ fun DynamicPaddingColumn(
 }
 
 data class NumberpadLastRow(
-    val startCall: () -> Unit,
+    val action: NumberpadLastRowActionButton,
     val delete: () -> Unit,
     val deleteAll: () -> Unit,
     val phoneAccount: PhoneAccount?,
@@ -334,6 +338,13 @@ data class NumberpadLastRow(
         val color: Int?,
         val update: () -> Unit
     )
+}
+
+sealed class NumberpadLastRowActionButton {
+    abstract val onClick: () -> Unit
+
+    class StartCall(override val onClick: () -> Unit): NumberpadLastRowActionButton()
+    class LaunchCallLog(override val onClick: () -> Unit): NumberpadLastRowActionButton()
 }
 
 sealed class NumberpadButtonHighlighting {
