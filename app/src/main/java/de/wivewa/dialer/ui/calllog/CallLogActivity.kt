@@ -30,6 +30,7 @@ import androidx.activity.viewModels
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ClearAll
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.*
@@ -49,6 +50,7 @@ import androidx.work.WorkManager
 import de.wivewa.dialer.R
 import de.wivewa.dialer.theme.WivewaDialerTheme
 import de.wivewa.dialer.ui.Common
+import de.wivewa.dialer.ui.dial.MainActivity
 import de.wivewa.dialer.work.ExportCallLogWorker
 import kotlinx.coroutines.launch
 
@@ -112,6 +114,20 @@ class CallLogActivity: ComponentActivity() {
                         TopAppBar(
                             title = {
                                 Text(stringResource(R.string.call_log_title))
+                            },
+                            navigationIcon = {
+                                IconButton(onClick = {
+                                    startActivity(
+                                        Intent(this, MainActivity::class.java)
+                                            .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                                    )
+                                }) {
+                                    Icon(
+                                        Icons.AutoMirrored.Filled.ArrowBack,
+                                        stringResource(R.string.generic_back),
+                                        tint = MaterialTheme.colorScheme.onPrimary
+                                    )
+                                }
                             },
                             actions = {
                                 AnimatedVisibility(visible = status is CallLogModel.Status.Ready) {
