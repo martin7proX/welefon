@@ -61,6 +61,8 @@
         and can provide caller details that are showin in the phone UI
     </string>
     <string name="settings_api_empty">You have not any App that can be integrated</string>
+    <string name="contacts_title">Contacts</string>
+    <string name="contacts_error_toast">Launch failed</string>
     <string name="api_request_text_prefix">Allow, that</string>>
     <string name="api_request_text_suffix">is informed about your calls and can provide
         caller details into the phone UI?

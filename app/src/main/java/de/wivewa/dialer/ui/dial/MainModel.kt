@@ -20,6 +20,7 @@ import android.annotation.SuppressLint
 import android.app.Application
 import android.app.role.RoleManager
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
 import android.telecom.PhoneAccount
@@ -56,6 +57,7 @@ class MainModel(application: Application): AndroidViewModel(application) {
             val updateValue: (TextFieldValue) -> Unit,
             val startDial: () -> Unit,
             val launchCallLog: () -> Unit,
+            val launchContacts: (() -> Unit)?,
             val callMailbox: () -> Unit,
             val phoneAccountDialog: List<PhoneAccount>?,
             val currentPhoneAccount: PhoneAccount?,
@@ -76,6 +78,7 @@ class MainModel(application: Application): AndroidViewModel(application) {
 
     private val roleManager = application.getSystemService<RoleManager>()!!
     private val telecomManager = application.getSystemService<TelecomManager>()!!
+    private val packageManager = application.packageManager
 
     private val valueLive = MutableStateFlow(TextFieldValue())
     private val valueContact: Flow<SystemContacts.Item?> = valueLive
@@ -96,6 +99,16 @@ class MainModel(application: Application): AndroidViewModel(application) {
 
     private val hasCallsLive = CallService.currentCalls.map { it.isNotEmpty() }.distinctUntilChanged()
 
+    private val hasContactAppLive = flow {
+        try {
+            packageManager.getActivityInfo(Contacts.component, 0)
+
+            emit(true)
+        } catch (ex: PackageManager.NameNotFoundException) {
+            emit(false)
+        }
+    }
+
     val status: Flow<State> = hasRole
         .distinctUntilChanged()
         .transformLatest @SuppressLint("MissingPermission") { hasRole ->
@@ -105,9 +118,9 @@ class MainModel(application: Application): AndroidViewModel(application) {
                 emitAll(
                     combine(
                         valueLive, valueContact, phoneAccountsLive, currentPhoneAccountLive,
-                        combine(showPhoneAccountDialogLive, hasCallsLive) { a, b -> Pair(a, b) }
+                        combine(showPhoneAccountDialogLive, hasCallsLive, hasContactAppLive) { a, b, c -> Triple(a, b, c) }
                     ) { value, contact, phoneAccounts, currentPhoneAccount, multi1 ->
-                        val (showPhoneAccountDialog, hasCalls) = multi1
+                        val (showPhoneAccountDialog, hasCalls, hasContactApp) = multi1
 
                         val effectivePhoneAccount =
                             currentPhoneAccount.let { handle ->
@@ -140,6 +153,11 @@ class MainModel(application: Application): AndroidViewModel(application) {
                                     activityCommandChannelInternal.send(ActivityCommand.LaunchCallLog)
                                 }
                             },
+                            launchContacts = if (hasContactApp) ({
+                                viewModelScope.launch {
+                                    activityCommandChannelInternal.send(ActivityCommand.LaunchContacts)
+                                }
+                            }) else null,
                             callMailbox = {
                                 try {
                                     startDial(telecomManager.getVoiceMailNumber(currentPhoneAccount!!))
