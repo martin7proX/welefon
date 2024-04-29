@@ -20,6 +20,7 @@ import android.telecom.PhoneAccountHandle
 import de.wivewa.dialer.R
 import android.text.format.DateUtils
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -35,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.itemKey
@@ -126,21 +128,41 @@ fun LazyItemScope.CallLogListItem(
                             modifier = Modifier.background(placeholderColor)
                         )
                     } else {
-                        val startTime =
-                            DateUtils.getRelativeTimeSpanString(
-                                item.time,
-                                now,
-                                DateUtils.MINUTE_IN_MILLIS,
-                                DateUtils.FORMAT_SHOW_DATE
-                            )
+                        Row {
+                            Crossfade(targetState = isExpanded) { isExpanded ->
+                                val relativeTime =
+                                    DateUtils.getRelativeTimeSpanString(
+                                        item.time,
+                                        now,
+                                        DateUtils.MINUTE_IN_MILLIS,
+                                        DateUtils.FORMAT_SHOW_DATE
+                                    )
 
-                        val duration =
-                            if (item.duration > 0) DateUtils.formatElapsedTime(item.duration)
-                            else null
+                                val absoluteTime = DateUtils.formatDateTime(
+                                    LocalContext.current,
+                                    item.time,
+                                    DateUtils.FORMAT_SHOW_DATE or
+                                            DateUtils.FORMAT_SHOW_TIME or
+                                            DateUtils.FORMAT_SHOW_WEEKDAY
+                                )
 
-                        val parts = listOfNotNull(startTime, duration).joinToString(separator = " - ")
+                                val startTime =
+                                    if (isExpanded) absoluteTime
+                                    else relativeTime
 
-                        Text(parts)
+                                Text(startTime.toString())
+                            }
+
+                            val duration =
+                                if (item.duration > 0) DateUtils.formatElapsedTime(item.duration)
+                                else null
+
+                            if (duration != null) {
+                                Spacer(Modifier.weight(1.0f))
+                                Text(duration, fontWeight = FontWeight.Bold)
+                                Spacer(Modifier.width(16.dp))
+                            }
+                        }
                     }
                 }
 
@@ -182,14 +204,6 @@ fun LazyItemScope.CallLogListItem(
                         .padding(top = 4.dp)
                         .fillMaxWidth()
                 ) {
-                    Text(DateUtils.formatDateTime(
-                        LocalContext.current,
-                        item?.time ?: 0,
-                        DateUtils.FORMAT_SHOW_DATE or
-                                DateUtils.FORMAT_SHOW_TIME or
-                                DateUtils.FORMAT_SHOW_WEEKDAY
-                    ))
-
                     if (item != null) {
                         Row(
                             horizontalArrangement = Arrangement.End,
