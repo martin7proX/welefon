@@ -18,17 +18,18 @@ package de.wivewa.dialer.ui.dial
 
 import android.app.Activity
 import android.content.ActivityNotFoundException
-import android.content.ComponentName
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.view.ViewTreeObserver.OnPreDrawListener
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Contacts
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -74,10 +75,10 @@ class MainActivity : ComponentActivity() {
                             startActivity(
                                 Intent()
                                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                    .setComponent(ComponentName.unflattenFromString("de.wivewa.android/.ui.contact.LaunchContactsActivity"))
+                                    .setComponent(Contacts.component)
                             )
                         } catch (ex: ActivityNotFoundException) {
-                            // ignore
+                            Toast.makeText(this@MainActivity, R.string.contacts_error_toast, Toast.LENGTH_SHORT).show()
                         }
                         MainModel.ActivityCommand.LaunchCallLog -> launchCallLog()
                     }
@@ -97,6 +98,8 @@ class MainActivity : ComponentActivity() {
         WindowCompat.setDecorFitsSystemWindows(window, false)
 
         setContent {
+            val statusLive by model.status.collectAsState(null)
+
             WivewaDialerTheme {
                 Scaffold(
                     topBar = {
@@ -106,6 +109,22 @@ class MainActivity : ComponentActivity() {
                             },
                             colors = Common.topAppBarColors(),
                             actions = {
+                                val launchContacts = statusLive.let {
+                                    when (it) {
+                                        is MainModel.State.Dialpad -> it.launchContacts
+                                        else -> null
+                                    }
+                                }
+
+                                if (launchContacts != null) {
+                                    IconButton(onClick = launchContacts) {
+                                        Icon(
+                                            Icons.Default.Contacts,
+                                            stringResource(R.string.contacts_title)
+                                        )
+                                    }
+                                }
+
                                 IconButton(onClick = ::launchSettings) {
                                     Icon(
                                         Icons.Default.Settings,
@@ -121,8 +140,6 @@ class MainActivity : ComponentActivity() {
                             .padding(padding)
                             .fillMaxSize()
                     ) {
-                        val statusLive by model.status.collectAsState(null)
-
                         when (val status = statusLive) {
                             is MainModel.State.MissingRole -> RoleScreen(status.request, Modifier.fillMaxSize())
                             is MainModel.State.Dialpad -> DialScreen(status)

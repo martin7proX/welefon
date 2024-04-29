@@ -61,6 +61,8 @@
         und können Anfruferinformationen bereitstellen, die in der Telefonieoberfläche integriert werden
     </string>
     <string name="settings_api_empty">Sie haben keine App installiert, die als Integration aktiviert werden kann</string>
+    <string name="contacts_title">Kontakte</string>
+    <string name="contacts_error_toast">Aufruf fehlgeschlagen</string>
     <string name="api_request_text_prefix">Zulassen, dass</string>>
     <string name="api_request_text_suffix">über Ihre Telefonate informiert wird
         und Anruferinformationen in der Telefonoberfläche einblenden kann?
