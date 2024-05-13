@@ -49,6 +49,7 @@
     <string name="call_log_action_clipboard">Copy phone number</string>
     <string name="call_log_action_clipboard_data_type">Phone number</string>
     <string name="call_log_action_call">Start call</string>
+    <string name="call_log_action_delete">Delete</string>
     <string name="call_log_clear_title">Clear call log</string>
     <string name="call_log_clear_text">Do you want to clear the call log?</string>
     <string name="call_log_clear_confirm">Clear</string>
@@ -56,6 +57,8 @@
     <string name="call_log_export_toast_start">Export started</string>
     <string name="call_log_export_toast_failed">Export failed</string>
     <string name="call_log_export_toast_finished">Export finished</string>
+    <string name="call_log_remove_item_text">Do you want to remove this call?</string>
+    <string name="call_log_remove_item_confirm">Delete call</string>
     <string name="settings_title">Settings</string>
     <string name="settings_api_title">Phone Integration</string>
     <string name="settings_api_text">The selected Apps are informed about your calls

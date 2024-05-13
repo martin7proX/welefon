@@ -37,6 +37,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -85,29 +86,36 @@ class CallLogActivity: ComponentActivity() {
         }
 
         val clipboardManager = getSystemService<ClipboardManager>()!!
-        val actions = CallLogItemActions(
-            copyNumberToClipboard = {
-                clipboardManager.setPrimaryClip(
-                    ClipData.newPlainText(
-                        getString(R.string.call_log_action_clipboard_data_type),
-                        it
-                    )
-                )
-            },
-            dialNumber = { number, handle ->
-                startActivity(
-                    Intent(Intent.ACTION_CALL, Uri.fromParts("tel", number, null))
-                        .putExtra(TelecomManager.EXTRA_PHONE_ACCOUNT_HANDLE, handle)
-                        .setPackage(packageName)
-                )
-            }
-        )
 
         setContent {
             WivewaDialerTheme {
                 val status by model.status.collectAsState(initial = null)
 
                 var showClearDialog by rememberSaveable { mutableStateOf(false) }
+                var showRemoveItemDialogForId by rememberSaveable { mutableStateOf(null as Long?) }
+
+                val actions = remember {
+                    CallLogItemActions(
+                        copyNumberToClipboard = {
+                            clipboardManager.setPrimaryClip(
+                                ClipData.newPlainText(
+                                    getString(R.string.call_log_action_clipboard_data_type),
+                                    it
+                                )
+                            )
+                        },
+                        dialNumber = { number, handle ->
+                            startActivity(
+                                Intent(Intent.ACTION_CALL, Uri.fromParts("tel", number, null))
+                                    .putExtra(TelecomManager.EXTRA_PHONE_ACCOUNT_HANDLE, handle)
+                                    .setPackage(packageName)
+                            )
+                        },
+                        removeItem = {
+                            showRemoveItemDialogForId = it
+                        }
+                    )
+                }
 
                 Scaffold(
                     topBar = {
@@ -156,7 +164,7 @@ class CallLogActivity: ComponentActivity() {
                 ) { padding ->
                     val nowLive by model.now.collectAsState(initial = null)
                     val list = model.pager.collectAsLazyPagingItems()
-                    val expendedCallId by model.expandedCallId.collectAsState(initial = null)
+                    val expendedCall by model.expandedCall.collectAsState(initial = null)
 
                     val modifier = Modifier.padding(padding)
                     val now = nowLive
@@ -171,8 +179,8 @@ class CallLogActivity: ComponentActivity() {
                             modifier = modifier,
                             list = list,
                             now = now,
-                            expandedCallId = expendedCallId,
-                            updateExpandedCallId = { model.expandedCallId.value = it },
+                            expandedCall = expendedCall,
+                            updateExpandedCall = { model.expandedCall.value = it },
                             actions = actions
                         )
                         null -> {/* nothing to do */}
@@ -182,6 +190,13 @@ class CallLogActivity: ComponentActivity() {
                 if (showClearDialog) ClearCallLogDialog(
                     onDismissRequest = { showClearDialog = false },
                     onTriggerDeletion = { model.wipeData() }
+                ) else if (showRemoveItemDialogForId != null) RemoveCallLogItemDialog(
+                    onDismiss = { showRemoveItemDialogForId = null },
+                    onConfirm = {
+                        model.removeCallLogItem(showRemoveItemDialogForId!!)
+
+                        showRemoveItemDialogForId = null
+                    }
                 )
             }
         }

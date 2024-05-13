@@ -49,6 +49,7 @@
     <string name="call_log_action_clipboard">Telefonnummer kopieren</string>
     <string name="call_log_action_clipboard_data_type">Telefonnummer</string>
     <string name="call_log_action_call">Anrufen</string>
+    <string name="call_log_action_delete">Löschen</string>
     <string name="call_log_clear_title">Anrufliste löschen</string>
     <string name="call_log_clear_text">Möchten Sie die Anrufliste leeren?</string>
     <string name="call_log_clear_confirm">Löschen</string>
@@ -56,6 +57,8 @@
     <string name="call_log_export_toast_start">Export gestartet</string>
     <string name="call_log_export_toast_failed">Export fehlgeschlagen</string>
     <string name="call_log_export_toast_finished">Export abgeschlossen</string>
+    <string name="call_log_remove_item_text">Möchten Sie diesen Anruf wirklich löschen?</string>
+    <string name="call_log_remove_item_confirm">Anruf löschen</string>
     <string name="settings_title">Einstellungen</string>
     <string name="settings_api_title">Telefonieintegration</string>
     <string name="settings_api_text">Die gewählten Apps werden über Ihre Telefonate informiert
