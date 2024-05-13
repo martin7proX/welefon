@@ -75,7 +75,7 @@ class CallLogModel(application: Application): AndroidViewModel(application) {
 
     val status: Flow<Status?> = statusInternal
     val activityCommand: Channel<ActivityCommand> = activityCommandInternal
-    val expandedCallId = MutableStateFlow(null as Long?)
+    val expandedCall = MutableStateFlow(null as ExpandedCall?)
 
     val now = CurrentMinuteFlow.with(application).buffer(1)
 
@@ -109,6 +109,20 @@ class CallLogModel(application: Application): AndroidViewModel(application) {
                 Dispatchers.IO.invoke {
                     getApplication<Application>().contentResolver.delete(
                         CallLog.Calls.CONTENT_URI, null, null
+                    )
+                }
+            }
+        }
+    }
+
+    fun removeCallLogItem(id: Long) {
+        viewModelScope.launch {
+            if (hasPermission()) {
+                Dispatchers.IO.invoke {
+                    getApplication<Application>().contentResolver.delete(
+                        CallLog.Calls.CONTENT_URI,
+                        "${CallLog.Calls._ID} = ?",
+                        arrayOf(id.toString())
                     )
                 }
             }

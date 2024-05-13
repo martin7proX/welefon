@@ -24,6 +24,7 @@ import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyItemScope
@@ -45,8 +46,8 @@ import androidx.paging.compose.itemKey
 fun CallLogList(
     modifier: Modifier,
     list: LazyPagingItems<CallLogItem>,
-    expandedCallId: Long?,
-    updateExpandedCallId: (Long?) -> Unit,
+    expandedCall: ExpandedCall?,
+    updateExpandedCall: (ExpandedCall?) -> Unit,
     actions: CallLogItemActions,
     now: Long
 ) {
@@ -61,14 +62,20 @@ fun CallLogList(
         ) { index ->
             val item = list[index]
 
+            val expandState =
+                if (expandedCall == null || item == null || item.id != expandedCall.id) CallExpandState.None
+                else if (expandedCall.more) CallExpandState.Full
+                else CallExpandState.Basic
+
             CallLogListItem(
                 item = item,
                 now = now,
-                isExpanded = item?.id == expandedCallId,
-                onUpdateExpanded = { expand ->
-                    if (expand) updateExpandedCallId(item?.id)
-                    else updateExpandedCallId(null)
-                },
+                expandState = expandState,
+                onUpdateExpanded = { expand -> when (expand) {
+                    CallExpandState.None -> updateExpandedCall(null)
+                    CallExpandState.Basic -> item?.id?.also { updateExpandedCall(ExpandedCall(it, false)) }
+                    CallExpandState.Full -> item?.id?.also { updateExpandedCall(ExpandedCall(it, true)) }
+                } },
                 actions = actions
             )
         }
@@ -80,15 +87,26 @@ fun CallLogList(
 fun LazyItemScope.CallLogListItem(
     item: CallLogItem?,
     now: Long,
-    isExpanded: Boolean,
-    onUpdateExpanded: (Boolean) -> Unit,
+    expandState: CallExpandState,
+    onUpdateExpanded: (CallExpandState) -> Unit,
     actions: CallLogItemActions
 ) {
     val placeholderColor = MaterialTheme.colorScheme.scrim.copy(alpha = 0.5f)
 
     Card (
         modifier = Modifier
-            .clickable { onUpdateExpanded(!isExpanded) }
+            .combinedClickable(
+                enabled = item != null,
+                onClick = {
+                    onUpdateExpanded(
+                        if (expandState == CallExpandState.None) CallExpandState.Basic
+                        else CallExpandState.None
+                    )
+                },
+                onLongClick = if (expandState != CallExpandState.Full) ({
+                    onUpdateExpanded(CallExpandState.Full)
+                }) else null
+            )
             .fillMaxWidth()
             .animateItemPlacement()
     ) {
@@ -129,7 +147,7 @@ fun LazyItemScope.CallLogListItem(
                         )
                     } else {
                         Row {
-                            Crossfade(targetState = isExpanded) { isExpanded ->
+                            Crossfade(targetState = expandState != CallExpandState.None) { isExpanded ->
                                 val relativeTime =
                                     DateUtils.getRelativeTimeSpanString(
                                         item.time,
@@ -198,8 +216,8 @@ fun LazyItemScope.CallLogListItem(
                 }
             }
 
-            AnimatedVisibility(visible = isExpanded) {
-                Column (
+            AnimatedVisibility(visible = expandState != CallExpandState.None) {
+                Column(
                     modifier = Modifier
                         .padding(top = 4.dp)
                         .fillMaxWidth()
@@ -209,11 +227,24 @@ fun LazyItemScope.CallLogListItem(
                             horizontalArrangement = Arrangement.End,
                             modifier = Modifier.fillMaxWidth()
                         ) {
+                            AnimatedVisibility(visible = expandState == CallExpandState.Full) {
+                                TextButton(onClick = {
+                                    actions.removeItem(item.id)
+                                }) {
+                                    Text(text = stringResource(R.string.call_log_action_delete))
+                                }
+                            }
+
                             TextButton(onClick = { actions.copyNumberToClipboard(item.number) }) {
                                 Text(stringResource(R.string.call_log_action_clipboard))
                             }
 
-                            Button(onClick = { actions.dialNumber(item.number, item.phoneAccountHandle) }) {
+                            Button(onClick = {
+                                actions.dialNumber(
+                                    item.number,
+                                    item.phoneAccountHandle
+                                )
+                            }) {
                                 Text(stringResource(R.string.call_log_action_call))
                             }
                         }
@@ -226,5 +257,6 @@ fun LazyItemScope.CallLogListItem(
 
 class CallLogItemActions(
     val copyNumberToClipboard: (String) -> Unit,
-    val dialNumber: (String, PhoneAccountHandle?) -> Unit
+    val dialNumber: (String, PhoneAccountHandle?) -> Unit,
+    val removeItem: (Long) -> Unit
 )
