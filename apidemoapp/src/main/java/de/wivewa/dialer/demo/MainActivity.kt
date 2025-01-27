@@ -124,8 +124,10 @@ class MainActivity : ComponentActivity() {
                                 CenteredText(stringResource(R.string.no_calls), padding)
                             else
                                 LazyColumn(
-                                    modifier = Modifier.padding(padding),
-                                    contentPadding = PaddingValues(8.dp),
+                                    contentPadding = PaddingValueSum(
+                                        padding,
+                                        PaddingValues(8.dp)
+                                    ),
                                     verticalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
                                     items (state.calls, key = { it.id }) { call ->
