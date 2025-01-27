@@ -1,6 +1,6 @@
 /*
  * wivewa-dialer-android - a dialer application for Android with APIs
- * Copyright (C) 2023 - 2024 Jonas Lochmann
+ * Copyright (C) 2023 - 2025 Jonas Lochmann
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -33,7 +33,7 @@ data class AppInfo (
             appVersion = BuildConfig.VERSION_NAME,
             copyrightText = """
                     wivewa-dialer-android - a dialer application for Android with APIs
-                    Copyright (C) 2023 - 2024 Jonas Lochmann
+                    Copyright (C) 2023 - 2025 Jonas Lochmann
 
                     This program is free software: you can redistribute it and/or modify
                     it under the terms of the GNU General Public License as published by
