@@ -1,6 +1,6 @@
 /*
  * wivewa-dialer-android - a dialer application for Android with APIs
- * Copyright (C) 2023 - 2024 Jonas Lochmann
+ * Copyright (C) 2023 - 2025 Jonas Lochmann
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -166,22 +166,21 @@ class CallLogActivity: ComponentActivity() {
                     val list = model.pager.collectAsLazyPagingItems()
                     val expendedCall by model.expandedCall.collectAsState(initial = null)
 
-                    val modifier = Modifier.padding(padding)
                     val now = nowLive
 
                     if (now != null) when (val screen = status) {
                         is CallLogModel.Status.MissingPermission -> MissingCallLogPermission(
                             requestPermission = screen.requestPermission,
-                            modifier = modifier
+                            modifier = Modifier.padding(padding)
                         )
-                        CallLogModel.Status.Empty -> EmptyCallLog(modifier = modifier)
+                        CallLogModel.Status.Empty -> EmptyCallLog(modifier = Modifier.padding(padding))
                         is CallLogModel.Status.Ready -> CallLogList(
-                            modifier = modifier,
                             list = list,
                             now = now,
                             expandedCall = expendedCall,
                             updateExpandedCall = { model.expandedCall.value = it },
-                            actions = actions
+                            actions = actions,
+                            contentPadding = padding
                         )
                         null -> {/* nothing to do */}
                     }

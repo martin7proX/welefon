@@ -83,6 +83,7 @@ fun CallScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
+                .windowInsetsPadding(WindowInsets.safeDrawing)
                 .padding(16.dp, 32.dp)
         ) {
             val context = LocalContext.current

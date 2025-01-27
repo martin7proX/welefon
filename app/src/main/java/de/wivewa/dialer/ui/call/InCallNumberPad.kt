@@ -1,6 +1,6 @@
 /*
  * wivewa-dialer-android - a dialer application for Android with APIs
- * Copyright (C) 2023 Jonas Lochmann
+ * Copyright (C) 2023 - 2025 Jonas Lochmann
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -22,7 +22,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
@@ -41,54 +44,11 @@ fun InCallNumberPad(
     playDtmfTone: (Char) -> Unit,
     onDismissRequest: () -> Unit
 ) {
-    if (visible) {
-        BackHandler(onBack = onDismissRequest)
-    }
-
-    AnimatedVisibility(
-        visible = visible,
-        enter = fadeIn(),
-        exit = fadeOut()
-    ) {
-        Box(
-            modifier = Modifier
-                .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.25f))
-                .fillMaxSize()
-        )
-    }
-
-    AnimatedVisibility(
-        visible = visible,
-        enter = slideInVertically { it },
-        exit = slideOutVertically { it }
-    ) {
+    @Composable
+    fun MyLayout(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
         Layout (
-            modifier = Modifier
-                .clickable(
-                    onClick = onDismissRequest,
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = null
-                )
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState()),
-            content = {
-                Surface(
-                    color = MaterialTheme.colorScheme.surfaceColorAtElevation(8.dp),
-                    contentColor = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.clickable(
-                        onClick = {/* do nothing */},
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null
-                    )
-                ) {
-                    NumberPad(
-                        onInput = playDtmfTone,
-                        allowPlus = false,
-                        onMailbox = null,
-                        lastRow = null
-                    )
-                }
-            }
+            modifier = modifier,
+            content = content
         ) { measurables, constraints ->
             val view = measurables.single()
 
@@ -116,5 +76,58 @@ fun InCallNumberPad(
                 measured.place(0, y)
             }
         }
+    }
+
+    if (visible) {
+        BackHandler(onBack = onDismissRequest)
+    }
+
+    AnimatedVisibility(
+        visible = visible,
+        enter = fadeIn(),
+        exit = fadeOut()
+    ) {
+        Box(
+            modifier = Modifier
+                .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.25f))
+                .fillMaxSize()
+        )
+    }
+
+    AnimatedVisibility(
+        visible = visible,
+        enter = slideInVertically { it },
+        exit = slideOutVertically { it }
+    ) {
+        MyLayout (
+            modifier = Modifier
+                .clickable(
+                    onClick = onDismissRequest,
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null
+                )
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState()),
+            content = {
+                Surface(
+                    color = MaterialTheme.colorScheme.surfaceColorAtElevation(8.dp),
+                    contentColor = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.clickable(
+                        onClick = {/* do nothing */},
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null
+                    )
+                ) {
+                    MyLayout (Modifier.windowInsetsPadding(WindowInsets.navigationBars)) {
+                        NumberPad(
+                            onInput = playDtmfTone,
+                            allowPlus = false,
+                            onMailbox = null,
+                            lastRow = null
+                        )
+                    }
+                }
+            }
+        )
     }
 }

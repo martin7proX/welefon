@@ -23,7 +23,6 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -41,19 +40,21 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.itemKey
+import de.wivewa.dialer.ui.PaddingValueSum
 
 @Composable
 fun CallLogList(
-    modifier: Modifier,
     list: LazyPagingItems<CallLogItem>,
     expandedCall: ExpandedCall?,
     updateExpandedCall: (ExpandedCall?) -> Unit,
     actions: CallLogItemActions,
-    now: Long
+    now: Long,
+    modifier: Modifier = Modifier,
+    contentPadding: PaddingValues = PaddingValues()
 ) {
     LazyColumn (
         verticalArrangement = Arrangement.spacedBy(8.dp),
-        contentPadding = PaddingValues(8.dp),
+        contentPadding = PaddingValueSum(contentPadding, PaddingValues(8.dp)),
         modifier = modifier
     ) {
         items(
