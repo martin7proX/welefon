@@ -1,6 +1,6 @@
 /*
  * wivewa-dialer-android - a dialer application for Android with APIs
- * Copyright (C) 2023 - 2024 Jonas Lochmann
+ * Copyright (C) 2023 - 2025 Jonas Lochmann
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -25,7 +25,6 @@ import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.outlined.Backspace
 import androidx.compose.material.icons.outlined.SimCard
-import androidx.compose.material.ripple.rememberRipple
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -224,7 +223,7 @@ fun RowScope.NumberPadButton(
 
     CompositionLocalProvider(
         LocalIndication.provides(
-            rememberRipple(
+            ripple(
                 bounded = false,
                 radius = radius
             )
