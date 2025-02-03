@@ -16,7 +16,6 @@
  */
 package de.wivewa.dialer.ui.dial
 
-import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
@@ -26,7 +25,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -37,10 +35,14 @@ import androidx.compose.ui.unit.dp
 import de.wivewa.dialer.ui.NumberPad
 import de.wivewa.dialer.ui.NumberpadLastRow
 import de.wivewa.dialer.ui.NumberpadLastRowActionButton
+import de.wivewa.dialer.ui.padding.PaddingValueSplit
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun DialScreen(screen: MainModel.State.Dialpad) {
+fun DialScreen(
+    screen: MainModel.State.Dialpad,
+    contentPadding: PaddingValues
+) {
     val value = screen.value
 
     val inputDelete = {
@@ -70,6 +72,15 @@ fun DialScreen(screen: MainModel.State.Dialpad) {
     ExpandFirstViewColumn (
         modifier = Modifier
             .fillMaxSize()
+            .padding(
+                PaddingValueSplit(
+                    contentPadding,
+                    left = true,
+                    right = true,
+                    top = true,
+                    bottom = false
+                )
+            )
             .verticalScroll(rememberScrollState())
     ) {
         Box(
@@ -89,7 +100,8 @@ fun DialScreen(screen: MainModel.State.Dialpad) {
             color = MaterialTheme.colorScheme.surfaceColorAtElevation(8.dp)
         ) {
             MinHeightToSecondViewColumn (
-                Modifier.animateContentSize()
+                Modifier
+                    .padding(bottom = contentPadding.calculateBottomPadding())
             ) {
                 TextField(
                     value = value,
@@ -152,11 +164,9 @@ fun DialScreen(screen: MainModel.State.Dialpad) {
                         },
                         showOngoingCall = showOngoingCall
                     )
-                ) else Spacer(Modifier.height((
-                        (WindowInsets.ime.getBottom(LocalDensity.current) -
-                                WindowInsets.navigationBars.getBottom(LocalDensity.current)) /
-                                LocalDensity.current.density).dp
-                ))
+                ) else {
+                    Spacer(Modifier)
+                }
             }
         }
     }
