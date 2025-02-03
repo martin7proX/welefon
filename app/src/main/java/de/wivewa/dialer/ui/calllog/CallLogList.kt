@@ -1,6 +1,6 @@
 /*
  * wivewa-dialer-android - a dialer application for Android with APIs
- * Copyright (C) 2023 - 2024 Jonas Lochmann
+ * Copyright (C) 2023 - 2025 Jonas Lochmann
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -126,18 +126,25 @@ fun LazyItemScope.CallLogListItem(
                             color = placeholderColor,
                             modifier = Modifier.background(placeholderColor)
                         )
-                    } else if (item.contactName != null) {
-                        Text(
-                            item.contactName,
-                            style = MaterialTheme.typography.titleLarge
-                        )
-
-                        Text(item.number)
                     } else {
-                        Text(
-                            item.number,
-                            style = MaterialTheme.typography.titleLarge
-                        )
+                        val number = item.number.let {
+                            if (it.isEmpty()) stringResource(R.string.call_unknown_caller)
+                            else it
+                        }
+
+                        if (item.contactName != null) {
+                            Text(
+                                item.contactName,
+                                style = MaterialTheme.typography.titleLarge
+                            )
+
+                            Text(number)
+                        } else {
+                            Text(
+                                number,
+                                style = MaterialTheme.typography.titleLarge
+                            )
+                        }
                     }
 
                     if (item == null) {
