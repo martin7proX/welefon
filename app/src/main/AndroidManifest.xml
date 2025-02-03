@@ -20,6 +20,7 @@
         android:theme="@style/Theme.Welefon"
         tools:targetApi="tiramisu">
         <activity
+            android:windowSoftInputMode="adjustResize"
             android:name=".ui.dial.MainActivity"
             android:exported="true"
             android:screenOrientation="nosensor"

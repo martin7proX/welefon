@@ -40,7 +40,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.itemKey
-import de.wivewa.dialer.ui.PaddingValueSum
+import de.wivewa.dialer.ui.padding.PaddingValueSum
 
 @Composable
 fun CallLogList(

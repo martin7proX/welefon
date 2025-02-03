@@ -102,6 +102,7 @@ class MainActivity : ComponentActivity() {
 
             WivewaDialerTheme {
                 Scaffold(
+                    contentWindowInsets = WindowInsets.safeDrawing,
                     topBar = {
                         TopAppBar(
                             title = {
@@ -135,16 +136,15 @@ class MainActivity : ComponentActivity() {
                         )
                     }
                 ) { padding ->
-                    Box (
-                        modifier = Modifier
-                            .padding(padding)
-                            .fillMaxSize()
-                    ) {
-                        when (val status = statusLive) {
-                            is MainModel.State.MissingRole -> RoleScreen(status.request, Modifier.fillMaxSize())
-                            is MainModel.State.Dialpad -> DialScreen(status)
-                            null -> {/* nothing to do */ }
-                        }
+                    when (val status = statusLive) {
+                        is MainModel.State.MissingRole -> RoleScreen(
+                            status.request,
+                            Modifier
+                                .padding(padding)
+                                .fillMaxSize()
+                        )
+                        is MainModel.State.Dialpad -> DialScreen(status, padding)
+                        null -> {/* nothing to do */ }
                     }
                 }
             }
