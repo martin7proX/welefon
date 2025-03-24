@@ -1,6 +1,6 @@
 /*
  * wivewa-dialer-android - a dialer application for Android with APIs
- * Copyright (C) 2023 - 2024 Jonas Lochmann
+ * Copyright (C) 2023 - 2025 Jonas Lochmann
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -33,8 +33,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.invoke
 
 class CallLogPagingSource(private val context: Context): PagingSource<CallLogPagingSource.Key, CallLogItem>() {
-    sealed class Key {
-        class AfterItem(val id: Long, val time: Long): Key()
+    class Key(val id: Long, val time: Long) {
+        companion object {
+            fun fromCallLogItem(callLogItem: CallLogItem): Key =
+                Key(callLogItem.id, callLogItem.time)
+        }
     }
 
     private val telecomManager = context.getSystemService<TelecomManager>()!!
@@ -55,8 +58,22 @@ class CallLogPagingSource(private val context: Context): PagingSource<CallLogPag
 
         val key = params.key
 
+        load(key, params.loadSize, hasMultiplePhoneAccounts).let { items ->
+            val contacts = SystemContacts.query(context, items.map { it.number })
+
+            items.map { item ->
+                item.copy(contactName = contacts[item.number]?.displayName)
+            }
+        }.let { items ->
+            val nextKey = items.lastOrNull()?.let { Key.fromCallLogItem(it) }
+
+            return@invoke LoadResult.Page(items, null, nextKey)
+        }
+    }
+
+    private fun load(afterItem: Key?, limit: Int, hasMultiplePhoneAccounts: Boolean): List<CallLogItem> {
         val uri = CallLog.Calls.CONTENT_URI.buildUpon()
-            .appendQueryParameter(CallLog.Calls.LIMIT_PARAM_KEY, params.loadSize.toString())
+            .appendQueryParameter(CallLog.Calls.LIMIT_PARAM_KEY, limit.toString())
             .build()
 
         val projection = arrayOf(
@@ -70,17 +87,14 @@ class CallLogPagingSource(private val context: Context): PagingSource<CallLogPag
         )
 
         val (selection, selectionArgs) =
-            when (key) {
-                is Key.AfterItem -> Pair(
-                    "${CallLog.Calls.DATE} = ? AND ${CallLog.Calls._ID} > ? OR ${CallLog.Calls.DATE} < ?",
-                    arrayOf(key.time.toString(), key.id.toString(), key.time.toString())
-                )
-                null -> Pair(null, null)
-            }
+            if (afterItem != null) Pair(
+                "${CallLog.Calls.DATE} = ? AND ${CallLog.Calls._ID} > ? OR ${CallLog.Calls.DATE} < ?",
+                arrayOf(afterItem.time.toString(), afterItem.id.toString(), afterItem.time.toString())
+            ) else Pair(null, null)
 
         val sortOrder = "${CallLog.Calls.DATE} DESC, ${CallLog.Calls._ID} ASC"
 
-        context.contentResolver.query(
+        return context.contentResolver.query(
             uri,
             projection,
             selection,
@@ -108,9 +122,10 @@ class CallLogPagingSource(private val context: Context): PagingSource<CallLogPag
                         else -> null
                     }
 
-                    val phoneAccountComponentName = cursor.getString(phoneAccountComponentNameColumn)?.let {
-                        ComponentName.unflattenFromString(it)
-                    }
+                    val phoneAccountComponentName =
+                        cursor.getString(phoneAccountComponentNameColumn)?.let {
+                            ComponentName.unflattenFromString(it)
+                        }
 
                     val phoneAccountId = cursor.getString(phoneAccountIdColumn)
 
@@ -119,38 +134,27 @@ class CallLogPagingSource(private val context: Context): PagingSource<CallLogPag
                             PhoneAccountHandle(phoneAccountComponentName, phoneAccountId)
                         else null
 
-                    val phoneAccountColor = if (hasMultiplePhoneAccounts && phoneAccountHandle != null) try {
-                        telecomManager.getPhoneAccount(phoneAccountHandle)?.highlightColor
-                    } catch (ex: Exception) {
-                        null
-                    } else null
+                    val phoneAccountColor =
+                        if (hasMultiplePhoneAccounts && phoneAccountHandle != null) try {
+                            telecomManager.getPhoneAccount(phoneAccountHandle)?.highlightColor
+                        } catch (ex: Exception) {
+                            null
+                        } else null
 
-                    list.add(CallLogItem(
-                        id = cursor.getLong(idColumn),
-                        time = cursor.getLong(dateColumn),
-                        type = type,
-                        duration = cursor.getLong(durationColumn),
-                        number = cursor.getString(numberColumn),
-                        contactName = null,
-                        phoneAccountHandle = phoneAccountHandle,
-                        phoneAccountColor = phoneAccountColor
-                    ))
+                    list.add(
+                        CallLogItem(
+                            id = cursor.getLong(idColumn),
+                            time = cursor.getLong(dateColumn),
+                            type = type,
+                            duration = cursor.getLong(durationColumn),
+                            number = cursor.getString(numberColumn),
+                            contactName = null,
+                            phoneAccountHandle = phoneAccountHandle,
+                            phoneAccountColor = phoneAccountColor
+                        )
+                    )
                 } while (cursor.moveToNext())
             }.toList()
-        }?.let { items ->
-            val contacts = SystemContacts.query(context, items.map { it.number })
-
-            items.map { item ->
-                item.copy(contactName = contacts[item.number]?.displayName)
-            }
-        }?.let { items ->
-            val nextKey = items.lastOrNull()?.let {
-                Key.AfterItem(id = it.id, time = it.time)
-            }
-
-            return@invoke LoadResult.Page(items, null, nextKey)
-        }
-
-        LoadResult.Error(NullPointerException())
+        } ?: emptyList()
     }
 }
