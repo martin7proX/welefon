@@ -1,6 +1,6 @@
 /*
  * wivewa-dialer-android - a dialer application for Android with APIs
- * Copyright (C) 2023 - 2024 Jonas Lochmann
+ * Copyright (C) 2023 - 2025 Jonas Lochmann
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -115,15 +115,19 @@ class CallLogModel(application: Application): AndroidViewModel(application) {
         }
     }
 
-    fun removeCallLogItem(id: Long) {
+    fun removeCallLogItems(ids: List<Long>) {
+        if (ids.isEmpty()) return
+
         viewModelScope.launch {
             if (hasPermission()) {
                 Dispatchers.IO.invoke {
-                    getApplication<Application>().contentResolver.delete(
-                        CallLog.Calls.CONTENT_URI,
-                        "${CallLog.Calls._ID} = ?",
-                        arrayOf(id.toString())
-                    )
+                    ids.chunked(32).forEach { idChunk ->
+                        getApplication<Application>().contentResolver.delete(
+                            CallLog.Calls.CONTENT_URI,
+                            "${CallLog.Calls._ID} IN (${idChunk.joinToString(", ") { "?" }})",
+                            idChunk.map { it.toString() }.toTypedArray()
+                        )
+                    }
                 }
             }
         }
