@@ -32,7 +32,7 @@ import de.wivewa.dialer.data.SystemContacts
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.invoke
 
-class CallLogPagingSource(private val context: Context): PagingSource<CallLogPagingSource.Key, CallLogItem>() {
+class CallLogPagingSource(private val context: Context): PagingSource<CallLogPagingSource.Key, ComposableCallLogItem>() {
     class Key(val id: Long, val time: Long) {
         companion object {
             fun fromCallLogItem(callLogItem: CallLogItem): Key =
@@ -42,11 +42,11 @@ class CallLogPagingSource(private val context: Context): PagingSource<CallLogPag
 
     private val telecomManager = context.getSystemService<TelecomManager>()!!
 
-    override fun getRefreshKey(state: PagingState<Key, CallLogItem>): Key? =
+    override fun getRefreshKey(state: PagingState<Key, ComposableCallLogItem>): Key? =
         state.anchorPosition?.let { state.closestPageToPosition(it) }?.prevKey
 
     @SuppressLint("MissingPermission")
-    override suspend fun load(params: LoadParams<Key>): LoadResult<Key, CallLogItem> = Dispatchers.IO.invoke {
+    override suspend fun load(params: LoadParams<Key>): LoadResult<Key, ComposableCallLogItem> = Dispatchers.IO.invoke {
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CALL_LOG) != PackageManager.PERMISSION_GRANTED)
             return@invoke LoadResult.Error(SecurityException())
 
@@ -58,17 +58,54 @@ class CallLogPagingSource(private val context: Context): PagingSource<CallLogPag
 
         val key = params.key
 
-        load(key, params.loadSize, hasMultiplePhoneAccounts).let { items ->
-            val contacts = SystemContacts.query(context, items.map { it.number })
+        val result = mutableListOf<ComposableCallLogItem>()
+        var nextResult: MutableList<CallLogItem>? = null
 
-            items.map { item ->
-                item.copy(contactName = contacts[item.number]?.displayName)
+        main_loop@ while (true) {
+            val batch = load(
+                nextResult?.last()?.let { Key.fromCallLogItem(it) } ?: key,
+                params.loadSize + 1,
+                hasMultiplePhoneAccounts
+            )
+
+            if (batch.isEmpty()) {
+                nextResult?.let { result.add(ComposableCallLogItem(it)) }
+
+                break
+            } else for (item in batch) {
+                if (nextResult == null) nextResult = mutableListOf(item)
+                else {
+                    val number1 = item.number
+                    val number2 = nextResult.last().number
+
+                    if (number1 == number2 && number1.isNotBlank()) {
+                        nextResult.add(item)
+                    } else {
+                        result.add(ComposableCallLogItem(nextResult))
+
+                        if (result.size >= params.loadSize) break@main_loop
+
+                        nextResult = mutableListOf(item)
+                    }
+                }
             }
-        }.let { items ->
-            val nextKey = items.lastOrNull()?.let { Key.fromCallLogItem(it) }
-
-            return@invoke LoadResult.Page(items, null, nextKey)
         }
+
+        val contacts = SystemContacts.query(context, result.map { it.first.number })
+
+        val resultWithNames = result.map { item ->
+            ComposableCallLogItem(
+                items = item.items.map { item2 ->
+                    item2.copy(
+                        contactName = contacts[item2.number]?.displayName
+                    )
+                }
+            )
+        }
+
+        val nextKey = resultWithNames.lastOrNull()?.let { Key.fromCallLogItem(it.last) }
+
+        return@invoke LoadResult.Page(resultWithNames, null, nextKey)
     }
 
     private fun load(afterItem: Key?, limit: Int, hasMultiplePhoneAccounts: Boolean): List<CallLogItem> {

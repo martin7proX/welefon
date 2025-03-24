@@ -92,7 +92,7 @@ class CallLogActivity: ComponentActivity() {
                 val status by model.status.collectAsState(initial = null)
 
                 var showClearDialog by rememberSaveable { mutableStateOf(false) }
-                var showRemoveItemDialogForId by rememberSaveable { mutableStateOf(null as Long?) }
+                var showRemoveItemDialogForIds by rememberSaveable { mutableStateOf(null as List<Long>?) }
 
                 val actions = remember {
                     CallLogItemActions(
@@ -112,7 +112,7 @@ class CallLogActivity: ComponentActivity() {
                             )
                         },
                         removeItem = {
-                            showRemoveItemDialogForId = it
+                            showRemoveItemDialogForIds = it
                         }
                     )
                 }
@@ -189,12 +189,12 @@ class CallLogActivity: ComponentActivity() {
                 if (showClearDialog) ClearCallLogDialog(
                     onDismissRequest = { showClearDialog = false },
                     onTriggerDeletion = { model.wipeData() }
-                ) else if (showRemoveItemDialogForId != null) RemoveCallLogItemDialog(
-                    onDismiss = { showRemoveItemDialogForId = null },
+                ) else if (showRemoveItemDialogForIds != null) RemoveCallLogItemDialog(
+                    onDismiss = { showRemoveItemDialogForIds = null },
                     onConfirm = {
-                        model.removeCallLogItem(showRemoveItemDialogForId!!)
+                        model.removeCallLogItems(showRemoveItemDialogForIds!!)
 
-                        showRemoveItemDialogForId = null
+                        showRemoveItemDialogForIds = null
                     }
                 )
             }

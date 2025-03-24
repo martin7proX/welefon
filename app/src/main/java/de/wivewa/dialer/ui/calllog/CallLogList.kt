@@ -36,7 +36,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.itemKey
@@ -44,7 +48,7 @@ import de.wivewa.dialer.ui.padding.PaddingValueSum
 
 @Composable
 fun CallLogList(
-    list: LazyPagingItems<CallLogItem>,
+    list: LazyPagingItems<ComposableCallLogItem>,
     expandedCall: ExpandedCall?,
     updateExpandedCall: (ExpandedCall?) -> Unit,
     actions: CallLogItemActions,
@@ -86,7 +90,7 @@ fun CallLogList(
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun LazyItemScope.CallLogListItem(
-    item: CallLogItem?,
+    item: ComposableCallLogItem?,
     now: Long,
     expandState: CallExpandState,
     onUpdateExpanded: (CallExpandState) -> Unit,
@@ -127,24 +131,24 @@ fun LazyItemScope.CallLogListItem(
                             modifier = Modifier.background(placeholderColor)
                         )
                     } else {
-                        val number = item.number.let {
-                            if (it.isEmpty()) stringResource(R.string.call_unknown_caller)
-                            else it
-                        }
+                        val number = item.first.number.ifEmpty { stringResource(R.string.call_unknown_caller) }
 
-                        if (item.contactName != null) {
-                            Text(
-                                item.contactName,
-                                style = MaterialTheme.typography.titleLarge
-                            )
+                        Text(
+                            buildAnnotatedString {
+                                append(item.first.contactName ?: number)
 
-                            Text(number)
-                        } else {
-                            Text(
-                                number,
-                                style = MaterialTheme.typography.titleLarge
-                            )
-                        }
+                                if (item.isMulti) {
+                                    append(" ")
+
+                                    withStyle(style = SpanStyle(fontStyle = FontStyle.Italic)) {
+                                        append("(${item.items.size})")
+                                    }
+                                }
+                            },
+                            style = MaterialTheme.typography.titleLarge
+                        )
+
+                        if (item.first.contactName != null) Text(number)
                     }
 
                     if (item == null) {
@@ -156,31 +160,15 @@ fun LazyItemScope.CallLogListItem(
                     } else {
                         Row {
                             Crossfade(targetState = expandState != CallExpandState.None) { isExpanded ->
-                                val relativeTime =
-                                    DateUtils.getRelativeTimeSpanString(
-                                        item.time,
-                                        now,
-                                        DateUtils.MINUTE_IN_MILLIS,
-                                        DateUtils.FORMAT_SHOW_DATE
-                                    )
-
-                                val absoluteTime = DateUtils.formatDateTime(
-                                    LocalContext.current,
-                                    item.time,
-                                    DateUtils.FORMAT_SHOW_DATE or
-                                            DateUtils.FORMAT_SHOW_TIME or
-                                            DateUtils.FORMAT_SHOW_WEEKDAY
-                                )
-
                                 val startTime =
-                                    if (isExpanded) absoluteTime
-                                    else relativeTime
+                                    if (isExpanded) formatAbsoluteTime(item.first.time)
+                                    else formatRelativeTime(item.first.time, now = now)
 
                                 Text(startTime.toString())
                             }
 
                             val duration =
-                                if (item.duration > 0) DateUtils.formatElapsedTime(item.duration)
+                                if (item.first.duration > 0) DateUtils.formatElapsedTime(item.first.duration)
                                 else null
 
                             if (duration != null) {
@@ -192,34 +180,13 @@ fun LazyItemScope.CallLogListItem(
                     }
                 }
 
-                if (item?.type != null) {
-                    val tint =
-                        if (item.phoneAccountColor == null || item.phoneAccountColor == 0) LocalContentColor.current
-                        else Color(item.phoneAccountColor).copy(alpha = 1f)
-
-                    Icon(
-                        when (item.type) {
-                            CallLogItem.Type.Incoming -> Icons.Default.CallReceived
-                            CallLogItem.Type.Missed -> Icons.Default.CallMissed
-                            CallLogItem.Type.Outgoing -> Icons.Default.CallMade
-                            CallLogItem.Type.Mailbox -> Icons.Default.Voicemail
-                            CallLogItem.Type.Blocked -> Icons.Default.Block
-                            CallLogItem.Type.ExternallyAnswered -> Icons.Default.PhoneForwarded
-                            CallLogItem.Type.Rejected -> Icons.Default.CallEnd
-                        },
-                        contentDescription = when (item.type) {
-                            CallLogItem.Type.Incoming -> stringResource(R.string.call_log_type_incoming)
-                            CallLogItem.Type.Missed -> stringResource(R.string.call_log_type_missed)
-                            CallLogItem.Type.Outgoing -> stringResource(R.string.call_log_type_outgoing)
-                            CallLogItem.Type.Mailbox -> stringResource(R.string.call_log_type_mailbox)
-                            CallLogItem.Type.Blocked -> stringResource(R.string.call_log_type_block)
-                            CallLogItem.Type.ExternallyAnswered -> stringResource(R.string.call_log_type_externally_answered)
-                            CallLogItem.Type.Rejected -> stringResource(R.string.call_log_type_rejected)
-                        },
-                        modifier = Modifier
-                            .size(40.dp)
-                            .padding(end = 8.dp),
-                        tint = tint
+                item?.first?.type?.let {
+                    TypeView(
+                        it,
+                        item.first.phoneAccountColor,
+                        Modifier
+                            .size(48.dp)
+                            .padding(end = 8.dp)
                     )
                 }
             }
@@ -228,29 +195,66 @@ fun LazyItemScope.CallLogListItem(
                 Column(
                     modifier = Modifier
                         .padding(top = 4.dp)
-                        .fillMaxWidth()
+                        .fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
+                    for (historyItem in item?.items?.let { it.subList(1, it.size) } ?: emptyList()) {
+                        Row {
+                            Text(formatAbsoluteTime(historyItem.time))
+
+                            Spacer(Modifier.weight(1.0f))
+
+                            val duration =
+                                if (historyItem.duration > 0) DateUtils.formatElapsedTime(historyItem.duration)
+                                else null
+
+                            if (duration != null) {
+                                Text(duration, fontWeight = FontWeight.Bold)
+                                Spacer(Modifier.width(8.dp))
+                            }
+
+                            historyItem.type?.let {
+                                TypeView(
+                                    it,
+                                    historyItem.phoneAccountColor,
+                                    Modifier
+                                        .align(Alignment.CenterVertically)
+                                        .padding(start = 16.dp, end = 16.dp)
+                                        .size(24.dp)
+                                )
+                            }
+                        }
+                    }
+
                     if (item != null) {
                         Row(
                             horizontalArrangement = Arrangement.End,
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             AnimatedVisibility(visible = expandState == CallExpandState.Full) {
-                                TextButton(onClick = {
-                                    actions.removeItem(item.id)
+                                IconButton(onClick = {
+                                    actions.removeItem(item.items.map { it.id })
                                 }) {
-                                    Text(text = stringResource(R.string.call_log_action_delete))
+                                    Icon(
+                                        Icons.Default.DeleteOutline,
+                                        stringResource(R.string.call_log_action_delete)
+                                    )
                                 }
                             }
 
-                            TextButton(onClick = { actions.copyNumberToClipboard(item.number) }) {
-                                Text(stringResource(R.string.call_log_action_clipboard))
+                            IconButton(onClick = { actions.copyNumberToClipboard(item.first.number) }) {
+                                Icon(
+                                    Icons.Default.ContentCopy,
+                                    stringResource(R.string.call_log_action_clipboard)
+                                )
                             }
+
+                            Spacer(Modifier.width(8.dp))
 
                             Button(onClick = {
                                 actions.dialNumber(
-                                    item.number,
-                                    item.phoneAccountHandle
+                                    item.first.number,
+                                    item.first.phoneAccountHandle
                                 )
                             }) {
                                 Text(stringResource(R.string.call_log_action_call))
@@ -263,8 +267,60 @@ fun LazyItemScope.CallLogListItem(
     }
 }
 
+@Composable
+private fun TypeView(
+    type: CallLogItem.Type,
+    phoneAccountColor: Int?,
+    modifier: Modifier
+) {
+    val tint =
+        if (phoneAccountColor == null || phoneAccountColor == 0) LocalContentColor.current
+        else Color(phoneAccountColor).copy(alpha = 1f)
+
+    Icon(
+        when (type) {
+            CallLogItem.Type.Incoming -> Icons.Default.CallReceived
+            CallLogItem.Type.Missed -> Icons.Default.CallMissed
+            CallLogItem.Type.Outgoing -> Icons.Default.CallMade
+            CallLogItem.Type.Mailbox -> Icons.Default.Voicemail
+            CallLogItem.Type.Blocked -> Icons.Default.Block
+            CallLogItem.Type.ExternallyAnswered -> Icons.Default.PhoneForwarded
+            CallLogItem.Type.Rejected -> Icons.Default.CallEnd
+        },
+        contentDescription = when (type) {
+            CallLogItem.Type.Incoming -> stringResource(R.string.call_log_type_incoming)
+            CallLogItem.Type.Missed -> stringResource(R.string.call_log_type_missed)
+            CallLogItem.Type.Outgoing -> stringResource(R.string.call_log_type_outgoing)
+            CallLogItem.Type.Mailbox -> stringResource(R.string.call_log_type_mailbox)
+            CallLogItem.Type.Blocked -> stringResource(R.string.call_log_type_block)
+            CallLogItem.Type.ExternallyAnswered -> stringResource(R.string.call_log_type_externally_answered)
+            CallLogItem.Type.Rejected -> stringResource(R.string.call_log_type_rejected)
+        },
+        modifier = modifier,
+        tint = tint
+    )
+}
+
+private fun formatRelativeTime(time: Long, now: Long) =
+    DateUtils.getRelativeTimeSpanString(
+        time,
+        now,
+        DateUtils.MINUTE_IN_MILLIS,
+        DateUtils.FORMAT_SHOW_DATE
+    )
+
+@Composable
+private fun formatAbsoluteTime(time: Long) =
+    DateUtils.formatDateTime(
+        LocalContext.current,
+        time,
+        DateUtils.FORMAT_SHOW_DATE or
+                DateUtils.FORMAT_SHOW_TIME or
+                DateUtils.FORMAT_SHOW_WEEKDAY
+    )
+
 class CallLogItemActions(
     val copyNumberToClipboard: (String) -> Unit,
     val dialNumber: (String, PhoneAccountHandle?) -> Unit,
-    val removeItem: (Long) -> Unit
+    val removeItem: (List<Long>) -> Unit
 )
