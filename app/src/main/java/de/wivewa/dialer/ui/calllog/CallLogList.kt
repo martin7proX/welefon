@@ -23,6 +23,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -40,10 +41,12 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.itemKey
+import de.wivewa.dialer.ui.AdaptiveViewSwitcher
 import de.wivewa.dialer.ui.padding.PaddingValueSum
 
 @Composable
@@ -128,25 +131,37 @@ fun LazyItemScope.CallLogListItem(
                         Text(
                             "123456789",
                             color = placeholderColor,
-                            modifier = Modifier.background(placeholderColor)
+                            modifier = Modifier.background(placeholderColor),
+                            style = MaterialTheme.typography.titleLarge,
+                            overflow = TextOverflow.Ellipsis,
+                            maxLines = 1
                         )
                     } else {
                         val number = item.first.number.ifEmpty { stringResource(R.string.call_unknown_caller) }
 
-                        Text(
-                            buildAnnotatedString {
-                                append(item.first.contactName ?: number)
+                        Crossfade(expandState != CallExpandState.None) { isExpanded ->
+                            Row {
+                                Text(
+                                    item.first.contactName ?: number,
+                                    style = MaterialTheme.typography.titleLarge,
+                                    maxLines = 1,
+                                    modifier = Modifier.weight(1.0f, false).then(
+                                        if (!isExpanded) Modifier else Modifier.basicMarquee()
+                                    ),
+                                    overflow = TextOverflow.Ellipsis
+                                )
 
-                                if (item.isMulti) {
-                                    append(" ")
+                                if (item.isMulti && !isExpanded) {
+                                    Spacer(Modifier.width(8.dp))
 
-                                    withStyle(style = SpanStyle(fontStyle = FontStyle.Italic)) {
-                                        append("(${item.items.size})")
-                                    }
+                                    Text(
+                                        "(${item.items.size})",
+                                        fontStyle = FontStyle.Italic,
+                                        style = MaterialTheme.typography.titleLarge
+                                    )
                                 }
-                            },
-                            style = MaterialTheme.typography.titleLarge
-                        )
+                            }
+                        }
 
                         if (item.first.contactName != null) Text(number)
                     }
@@ -159,12 +174,27 @@ fun LazyItemScope.CallLogListItem(
                         )
                     } else {
                         Row {
-                            Crossfade(targetState = expandState != CallExpandState.None) { isExpanded ->
+                            Crossfade(
+                                targetState = expandState != CallExpandState.None,
+                                modifier = Modifier.weight(1.0f),
+                            ) { isExpanded ->
                                 val startTime =
-                                    if (isExpanded) formatAbsoluteTime(item.first.time)
-                                    else formatRelativeTime(item.first.time, now = now)
+                                    if (isExpanded) listOf(
+                                        formatAbsoluteTime(item.first.time, true),
+                                        formatAbsoluteTime(item.first.time, false)
+                                    )
+                                    else listOf(formatRelativeTime(item.first.time, now = now).toString())
 
-                                Text(startTime.toString())
+                                AdaptiveViewSwitcher {
+                                    startTime.forEach {
+                                        Text(
+                                            it,
+                                            overflow = TextOverflow.Ellipsis,
+                                            maxLines = 1,
+                                            modifier = if (isExpanded) Modifier.basicMarquee() else Modifier
+                                        )
+                                    }
+                                }
                             }
 
                             val duration =
@@ -172,7 +202,7 @@ fun LazyItemScope.CallLogListItem(
                                 else null
 
                             if (duration != null) {
-                                Spacer(Modifier.weight(1.0f))
+                                Spacer(Modifier.width(8.dp))
                                 Text(duration, fontWeight = FontWeight.Bold)
                                 Spacer(Modifier.width(16.dp))
                             }
@@ -199,10 +229,22 @@ fun LazyItemScope.CallLogListItem(
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     for (historyItem in item?.items?.let { it.subList(1, it.size) } ?: emptyList()) {
-                        Row {
-                            Text(formatAbsoluteTime(historyItem.time))
+                        Row (
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            AdaptiveViewSwitcher(Modifier.weight(1.0f)) {
+                                listOf(
+                                    formatAbsoluteTime(historyItem.time, true),
+                                    formatAbsoluteTime(historyItem.time, false)
+                                ).forEach {
+                                    Text(
+                                        it,
+                                        modifier = Modifier.basicMarquee(),
+                                    )
+                                }
+                            }
 
-                            Spacer(Modifier.weight(1.0f))
+                            Spacer(Modifier.width(8.dp))
 
                             val duration =
                                 if (historyItem.duration > 0) DateUtils.formatElapsedTime(historyItem.duration)
@@ -218,7 +260,6 @@ fun LazyItemScope.CallLogListItem(
                                     it,
                                     historyItem.phoneAccountColor,
                                     Modifier
-                                        .align(Alignment.CenterVertically)
                                         .padding(start = 16.dp, end = 16.dp)
                                         .size(24.dp)
                                 )
@@ -310,13 +351,15 @@ private fun formatRelativeTime(time: Long, now: Long) =
     )
 
 @Composable
-private fun formatAbsoluteTime(time: Long) =
+private fun formatAbsoluteTime(time: Long, long: Boolean) =
     DateUtils.formatDateTime(
         LocalContext.current,
         time,
         DateUtils.FORMAT_SHOW_DATE or
                 DateUtils.FORMAT_SHOW_TIME or
-                DateUtils.FORMAT_SHOW_WEEKDAY
+                DateUtils.FORMAT_SHOW_WEEKDAY or
+                DateUtils.FORMAT_ABBREV_WEEKDAY or
+                (if (long) 0 else DateUtils.FORMAT_NUMERIC_DATE)
     )
 
 class CallLogItemActions(
