@@ -6,12 +6,12 @@ plugins {
 
 android {
     namespace 'de.wivewa.dialer'
-    compileSdk 36
+    compileSdk 37
 
     defaultConfig {
         applicationId "de.wivewa.dialer"
         minSdk 29
-        targetSdk 36
+        targetSdk 37
         versionCode 14
         versionName "1.8.0"
 
