@@ -1,6 +1,6 @@
 /*
  * wivewa-dialer-android - a dialer application for Android with APIs
- * Copyright (C) 2023 Jonas Lochmann
+ * Copyright (C) 2023 - 2026 Jonas Lochmann
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -21,4 +21,5 @@ import de.wivewa.android.integration.dialer.CallInfo;
 interface WivewaDialerListener {
     void onCallUpdated(in CallInfo callInfo);
     void onCallEnded(in CallInfo callInfo);
+    String queryContactName(String phoneNumber); // used for the call log and the dial screen
 }

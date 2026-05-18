@@ -1,6 +1,6 @@
 /*
  * wivewa-dialer-android - a dialer application for Android with APIs
- * Copyright (C) 2023 Jonas Lochmann
+ * Copyright (C) 2023 - 2026 Jonas Lochmann
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -71,7 +71,7 @@ abstract class ConnectedInCallService: InCallService() {
 
             synchronized(this) {
                 calls = calls + Pair(info.id, CallMeta(call, info))
-                listenerManager.send(ListenerConnectionManager.Message.CallUpdated(info))
+                listenerManager.sendCallUpdated(info)
             }
         }
 
@@ -88,7 +88,7 @@ abstract class ConnectedInCallService: InCallService() {
                         CallMeta(call, info)
                     )
 
-                    listenerManager.send(ListenerConnectionManager.Message.CallUpdated(info))
+                    listenerManager.sendCallUpdated(info)
                 }
             }
 
@@ -104,7 +104,7 @@ abstract class ConnectedInCallService: InCallService() {
                         CallMeta(call, info)
                     )
 
-                    listenerManager.send(ListenerConnectionManager.Message.CallUpdated(info))
+                    listenerManager.sendCallUpdated(info)
                 }
             }
         })
@@ -119,7 +119,7 @@ abstract class ConnectedInCallService: InCallService() {
             val info = CallInfoManager.getInfo(call, callMetadata.callInfo.id)
 
             calls = calls - info.id
-            listenerManager.send(ListenerConnectionManager.Message.CallDone(info))
+            listenerManager.sendCallDone(info)
         }
     }
 

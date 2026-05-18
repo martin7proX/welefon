@@ -1,6 +1,6 @@
 /*
  * wivewa-dialer-android - a dialer application for Android with APIs
- * Copyright (C) 2023 Jonas Lochmann
+ * Copyright (C) 2023 - 2026 Jonas Lochmann
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -25,8 +25,13 @@ import de.wivewa.android.integration.dialer.WivewaDialerListener
 import de.wivewa.android.integration.dialer.server.configuration.ClientApp
 import de.wivewa.android.integration.dialer.server.configuration.ConfigurationChangeListener
 import de.wivewa.android.integration.dialer.server.configuration.ConfigurationStorage
+import kotlinx.coroutines.CancellableContinuation
+import kotlinx.coroutines.suspendCancellableCoroutine
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicInteger
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
 
 class ListenerConnectionManager (private val context: Context) {
     internal sealed class State {
@@ -45,9 +50,27 @@ class ListenerConnectionManager (private val context: Context) {
         object ConnectionBroken: PeerStatus() { override val connection: ServiceConnection? = null }
     }
 
-    sealed class Message {
+    internal sealed class Message {
         class CallUpdated(val info: CallInfo): Message()
         class CallDone(val info: CallInfo): Message()
+        class QueryNumber(
+            val phoneNumber: String,
+            val result: CancellableContinuation<String?>,
+            val referenceCounter: AtomicInteger
+        ): Message() {
+            override fun newRef() {
+                referenceCounter.incrementAndGet()
+            }
+
+            override fun free() {
+                if (referenceCounter.decrementAndGet() == 0) {
+                    result.resume(null)
+                }
+            }
+        }
+
+        open fun newRef() {/* do nothing */}
+        open fun free() {/* do nothing */}
     }
 
     private var state: State = State.Stopped
@@ -85,34 +108,65 @@ class ListenerConnectionManager (private val context: Context) {
             oldState.peerStatuses.values.forEach {
                 it.connection?.let { context.unbindService(it) }
 
-                if (it is PeerStatus.Connected) it.executor.shutdown()
+                if (it is PeerStatus.Connected) {
+                    // will finish pending tasks
+
+                    it.executor.shutdown()
+                }
             }
 
             state = State.Stopped
         }
     }
 
-    fun send(message: Message) = synchronized(this) {
+    fun sendCallUpdated(callInfo: CallInfo) {
+        send(Message.CallUpdated(callInfo))
+    }
+
+    fun sendCallDone(callInfo: CallInfo) {
+        send(Message.CallDone(callInfo))
+    }
+
+    suspend fun queryNumber(number: String): String? = suspendCancellableCoroutine {
+        send(Message.QueryNumber(
+            number,
+            it,
+            AtomicInteger(1)
+        ))
+    }
+
+    private fun send(message: Message): Unit = synchronized(this) {
         updateConnections()
 
-        val currentState = state.let {
-            if (it is State.Running) it
-            else return
+        val currentState = state as? State.Running
+
+        if (currentState != null) {
+            state = currentState.copy(
+                peerStatuses = currentState.peerStatuses.mapValues { (_, peerStatus) ->
+                    when (peerStatus) {
+                        is PeerStatus.Connecting -> {
+                            message.newRef()
+
+                            peerStatus.copy(
+                                queuedItems = peerStatus.queuedItems + message
+                            )
+                        }
+                        is PeerStatus.Connected -> {
+                            message.newRef()
+
+                            peerStatus.also {
+                                it.executor.submit {
+                                    dispatchSync(it.api, message)
+                                }
+                            }
+                        }
+                        is PeerStatus.ConnectionBroken -> peerStatus
+                    }
+                }
+            )
         }
 
-        state = currentState.copy(
-            peerStatuses = currentState.peerStatuses.mapValues { (_, peerStatus) ->
-                when (peerStatus) {
-                    is PeerStatus.Connecting -> peerStatus.copy(
-                        queuedItems = peerStatus.queuedItems + message
-                    )
-                    is PeerStatus.Connected -> peerStatus.also { it.executor.submit {
-                        dispatchSync(peerStatus.api, message)
-                    } }
-                    is PeerStatus.ConnectionBroken -> peerStatus
-                }
-            }
-        )
+        message.free()
     }
 
     private fun reportChange() {
@@ -127,10 +181,7 @@ class ListenerConnectionManager (private val context: Context) {
 
     private fun updateConnections() {
         synchronized(this) {
-            var currentState = state.let {
-                if (it is State.Running) it
-                else return
-            }
+            var currentState = state as? State.Running ?: return
 
             try {
                 if (currentState.unprocessedAppListChanges) {
@@ -142,7 +193,7 @@ class ListenerConnectionManager (private val context: Context) {
                                     it.packageName
                                 )
                             )
-                        } catch (ex: NameNotFoundException) {
+                        } catch (_: NameNotFoundException) {
                             false
                         }
                     }
@@ -193,8 +244,17 @@ class ListenerConnectionManager (private val context: Context) {
             when (message) {
                 is Message.CallUpdated -> api.onCallUpdated(message.info)
                 is Message.CallDone -> api.onCallEnded(message.info)
+                is Message.QueryNumber -> try {
+                    api.queryContactName(message.phoneNumber)?.let {
+                        message.result.resume(it)
+                    }
+                } catch (ex: Exception) {
+                    message.result.resumeWithException(ex)
+                } finally {
+                    message.free()
+                }
             }
-        } catch (ex: Exception) {
+        } catch (_: Exception) {
             // ignore
         }
     }
@@ -242,6 +302,8 @@ class ListenerConnectionManager (private val context: Context) {
                         val oldPeer = oldState.peerStatuses[packageName]
 
                         if (oldPeer != null && oldPeer is PeerStatus.Connecting) {
+                            oldPeer.queuedItems.forEach { it.free() }
+
                             state = oldState.copy(
                                 peerStatuses = oldState.peerStatuses + Pair(
                                     packageName,
@@ -284,6 +346,10 @@ class ListenerConnectionManager (private val context: Context) {
                         val oldPeer = oldState.peerStatuses[packageName]
 
                         if (oldPeer is PeerStatus.Connecting || oldPeer is PeerStatus.Connected) {
+                            if (oldPeer is PeerStatus.Connecting) {
+                                oldPeer.queuedItems.forEach { it.free() }
+                            }
+
                             state = oldState.copy(
                                 peerStatuses = oldState.peerStatuses + Pair(
                                     packageName,
@@ -312,7 +378,7 @@ class ListenerConnectionManager (private val context: Context) {
                 queuedItems = emptyList(),
                 connection = connection
             )
-        } catch (ex: ActivityNotFoundException) {
+        } catch (_: ActivityNotFoundException) {
             return PeerStatus.ConnectionBroken
         }
     }

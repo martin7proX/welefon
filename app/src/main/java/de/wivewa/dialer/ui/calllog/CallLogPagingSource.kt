@@ -1,6 +1,6 @@
 /*
  * wivewa-dialer-android - a dialer application for Android with APIs
- * Copyright (C) 2023 - 2025 Jonas Lochmann
+ * Copyright (C) 2023 - 2026 Jonas Lochmann
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -24,15 +24,26 @@ import android.content.pm.PackageManager
 import android.provider.CallLog
 import android.telecom.PhoneAccountHandle
 import android.telecom.TelecomManager
+import android.util.Log
 import androidx.core.content.ContextCompat
 import androidx.core.content.getSystemService
 import androidx.paging.PagingSource
 import androidx.paging.PagingState
+import de.wivewa.android.integration.dialer.server.helper.ListenerConnectionManager
+import de.wivewa.dialer.BuildConfig
 import de.wivewa.dialer.data.SystemContacts
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.invoke
+import kotlinx.coroutines.withTimeout
 
-class CallLogPagingSource(private val context: Context): PagingSource<CallLogPagingSource.Key, ComposableCallLogItem>() {
+class CallLogPagingSource(
+    private val context: Context,
+    private val listenerConnectionManager: ListenerConnectionManager
+): PagingSource<CallLogPagingSource.Key, ComposableCallLogItem>() {
+    companion object {
+        private const val LOG_TAG = "CallLogPagingSource"
+    }
+
     class Key(val id: Long, val time: Long) {
         companion object {
             fun fromCallLogItem(callLogItem: CallLogItem): Key =
@@ -91,13 +102,35 @@ class CallLogPagingSource(private val context: Context): PagingSource<CallLogPag
             }
         }
 
-        val contacts = SystemContacts.query(context, result.map { it.first.number })
+        val unknownPhoneNumbers = result.map { it.first.number }.toSet()
+
+        val apiContacts = try {
+            withTimeout(10 * 1000) {
+                val result = mutableMapOf<String, String>()
+
+                unknownPhoneNumbers.forEach { phoneNumber ->
+                    listenerConnectionManager.queryNumber(phoneNumber)?.also { name ->
+                        result[phoneNumber] = name
+                    }
+                }
+
+                result
+            }
+        } catch (ex: Exception) {
+            if (BuildConfig.DEBUG) {
+                Log.d(LOG_TAG, "could not load api contacts", ex)
+            }
+
+            emptyMap()
+        }
+
+        val systemContacts = SystemContacts.query(context, unknownPhoneNumbers - apiContacts.keys)
 
         val resultWithNames = result.map { item ->
             ComposableCallLogItem(
                 items = item.items.map { item2 ->
                     item2.copy(
-                        contactName = contacts[item2.number]?.displayName
+                        contactName = apiContacts[item2.number] ?: systemContacts[item2.number]?.displayName
                     )
                 }
             )
