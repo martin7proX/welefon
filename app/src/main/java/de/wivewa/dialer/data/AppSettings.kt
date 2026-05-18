@@ -1,6 +1,6 @@
 /*
  * wivewa-dialer-android - a dialer application for Android with APIs
- * Copyright (C) 2023 - 2024 Jonas Lochmann
+ * Copyright (C) 2023 - 2026 Jonas Lochmann
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -19,10 +19,12 @@ package de.wivewa.dialer.data
 import android.app.Application
 import android.content.SharedPreferences
 import android.preference.PreferenceManager
+import androidx.core.content.edit
 
 class AppSettings (private val sharedPreferences: SharedPreferences) {
     companion object {
         private const val AUTO_AUDIO_MODE = "aa_mode"
+        private const val CB_MODE = "cb_mode"
 
         private val lock = Object()
         private var instance: AppSettings? = null
@@ -42,9 +44,9 @@ class AppSettings (private val sharedPreferences: SharedPreferences) {
 
     var autoAudioMode
         get() = sharedPreferences.getBoolean(AUTO_AUDIO_MODE, false)
-        set(value) {
-            sharedPreferences.edit()
-                .putBoolean(AUTO_AUDIO_MODE, value)
-                .apply()
-        }
+        set(value) = sharedPreferences.edit { putBoolean(AUTO_AUDIO_MODE, value) }
+
+    var callLogIgnoreOriginalPhoneAccountHandle
+        get() = sharedPreferences.getBoolean(CB_MODE, false)
+        set(value) = sharedPreferences.edit { putBoolean(CB_MODE, value) }
 }

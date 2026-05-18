@@ -1,6 +1,6 @@
 /*
  * wivewa-dialer-android - a dialer application for Android with APIs
- * Copyright (C) 2023 - 2025 Jonas Lochmann
+ * Copyright (C) 2023 - 2026 Jonas Lochmann
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -49,6 +49,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.work.WorkManager
 import de.wivewa.dialer.R
+import de.wivewa.dialer.data.AppSettings
 import de.wivewa.dialer.theme.WivewaDialerTheme
 import de.wivewa.dialer.ui.Common
 import de.wivewa.dialer.ui.dial.MainActivity
@@ -86,6 +87,7 @@ class CallLogActivity: ComponentActivity() {
         }
 
         val clipboardManager = getSystemService<ClipboardManager>()!!
+        val settings = AppSettings.with(application)
 
         setContent {
             WivewaDialerTheme {
@@ -105,9 +107,13 @@ class CallLogActivity: ComponentActivity() {
                             )
                         },
                         dialNumber = { number, handle ->
+                            val usedHandle =
+                                if (settings.callLogIgnoreOriginalPhoneAccountHandle) null
+                                else handle
+
                             startActivity(
                                 Intent(Intent.ACTION_CALL, Uri.fromParts("tel", number, null))
-                                    .putExtra(TelecomManager.EXTRA_PHONE_ACCOUNT_HANDLE, handle)
+                                    .putExtra(TelecomManager.EXTRA_PHONE_ACCOUNT_HANDLE, usedHandle)
                                     .setPackage(packageName)
                             )
                         },
