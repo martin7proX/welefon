@@ -117,6 +117,12 @@ class CallLogActivity: ComponentActivity() {
                                     .setPackage(packageName)
                             )
                         },
+                        editNumber = { number ->
+                            startActivity(
+                                Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", number, null))
+                                    .setPackage(packageName)
+                            )
+                        },
                         removeItem = {
                             showRemoveItemDialogForIds = it
                         }

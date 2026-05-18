@@ -280,6 +280,13 @@ fun LazyItemScope.CallLogListItem(
                                 }
                             }
 
+                            IconButton(onClick = { actions.editNumber(item.first.number) }) {
+                                Icon(
+                                    Icons.Default.Edit,
+                                    stringResource(R.string.call_log_action_edit)
+                                )
+                            }
+
                             IconButton(onClick = { actions.copyNumberToClipboard(item.first.number) }) {
                                 Icon(
                                     Icons.Default.ContentCopy,
@@ -362,5 +369,6 @@ private fun formatAbsoluteTime(time: Long, long: Boolean) =
 class CallLogItemActions(
     val copyNumberToClipboard: (String) -> Unit,
     val dialNumber: (String, PhoneAccountHandle?) -> Unit,
+    val editNumber: (String) -> Unit,
     val removeItem: (List<Long>) -> Unit
 )

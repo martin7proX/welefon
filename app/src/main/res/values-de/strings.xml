@@ -48,6 +48,7 @@
     <string name="call_log_type_rejected">Abgelehnt</string>
     <string name="call_log_action_clipboard">Telefonnummer kopieren</string>
     <string name="call_log_action_clipboard_data_type">Telefonnummer</string>
+    <string name="call_log_action_edit">Bearbeiten</string>
     <string name="call_log_action_call">Anrufen</string>
     <string name="call_log_action_delete">Löschen</string>
     <string name="call_log_clear_title">Anrufliste löschen</string>
