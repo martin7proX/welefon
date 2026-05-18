@@ -1,6 +1,6 @@
 /*
  * wivewa-dialer-android - a dialer application for Android with APIs
- * Copyright (C) 2023 - 2024 Jonas Lochmann
+ * Copyright (C) 2023 - 2026 Jonas Lochmann
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -75,6 +75,8 @@ class SettingsActivity: ComponentActivity() {
                         )
 
                         AutoAudioCard(settings = settings)
+
+                        CbModeCard(settings = settings)
 
                         AboutCard(info = about)
                     }

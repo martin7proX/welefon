@@ -67,6 +67,8 @@
     <string name="settings_api_empty">You have not any App that can be integrated</string>
     <string name="settings_auto_audio_title">AA Mode</string>
     <string name="settings_auto_audio_description">In the AA mode, it is tried to set the audio input and audio output to your device if you answer the call from your device</string>
+    <string name="settings_cb_title">Complex CBs (callbacks)</string>
+    <string name="settings_cb_description">Do not automatically use the connection of the original phone call when starting a call from the call log</string>
     <string name="contacts_title">Contacts</string>
     <string name="contacts_error_toast">Launch failed</string>
     <string name="api_request_text_prefix">Allow, that</string>>
