@@ -1,6 +1,6 @@
 /*
  * wivewa-dialer-android - a dialer application for Android with APIs
- * Copyright (C) 2023 Jonas Lochmann
+ * Copyright (C) 2023 - 2026 Jonas Lochmann
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -30,7 +30,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import de.wivewa.dialer.R
 
@@ -50,7 +49,7 @@ fun AboutCard(info: AppInfo) {
     }
 
     Card {
-        Column (
+        Column(
             verticalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier.padding(0.dp, 8.dp)
         ) {
@@ -58,7 +57,6 @@ fun AboutCard(info: AppInfo) {
                 Text(
                     info.appTitle,
                     style = MaterialTheme.typography.headlineMedium,
-                    textAlign = TextAlign.Center,
                     modifier = Modifier
                         .padding(8.dp, 0.dp)
                         .fillMaxWidth()
@@ -66,7 +64,6 @@ fun AboutCard(info: AppInfo) {
 
                 Text(
                     "Version ${info.appVersion}",
-                    textAlign = TextAlign.Center,
                     modifier = Modifier
                         .padding(8.dp, 0.dp)
                         .fillMaxWidth()
@@ -97,11 +94,18 @@ fun AboutCard(info: AppInfo) {
                 }
             }
 
-            if (info.libraries.isNotEmpty()) {
+        }
+    }
+
+    if (info.libraries.isNotEmpty()) {
+        Card {
+            Column (
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.padding(0.dp, 8.dp)
+            ) {
                 Text(
                     stringResource(R.string.about_contained_software),
-                    style = MaterialTheme.typography.headlineSmall,
-                    textAlign = TextAlign.Center,
+                    style = MaterialTheme.typography.headlineMedium,
                     modifier = Modifier
                         .padding(8.dp, 0.dp)
                         .fillMaxWidth()

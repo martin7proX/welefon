@@ -82,6 +82,6 @@
     <string name="about_show_details">Show details</string>
     <string name="about_open_website">Open website</string>
     <string name="about_open_license">Open license text</string>
-    <string name="about_contained_software">contained Software</string>
+    <string name="about_contained_software">Contained Software</string>
     <string name="about_error_toast">Could not open URL</string>
 </resources>
