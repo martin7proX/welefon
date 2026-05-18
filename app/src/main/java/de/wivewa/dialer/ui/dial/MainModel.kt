@@ -1,6 +1,6 @@
 /*
  * wivewa-dialer-android - a dialer application for Android with APIs
- * Copyright (C) 2023 - 2024 Jonas Lochmann
+ * Copyright (C) 2023 - 2026 Jonas Lochmann
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -104,7 +104,7 @@ class MainModel(application: Application): AndroidViewModel(application) {
             packageManager.getActivityInfo(Contacts.component, 0)
 
             emit(true)
-        } catch (ex: PackageManager.NameNotFoundException) {
+        } catch (_: PackageManager.NameNotFoundException) {
             emit(false)
         }
     }
@@ -123,13 +123,11 @@ class MainModel(application: Application): AndroidViewModel(application) {
                         val (showPhoneAccountDialog, hasCalls, hasContactApp) = multi1
 
                         val effectivePhoneAccount =
-                            currentPhoneAccount.let { handle ->
-                                phoneAccounts.find { it.accountHandle == currentPhoneAccount }
-                            } ?: try {
+                            phoneAccounts.find { it.accountHandle == currentPhoneAccount } ?: try {
                                 telecomManager.getPhoneAccount(
                                     telecomManager.getDefaultOutgoingPhoneAccount("tel")
                                 )
-                            } catch (ex: Exception) {
+                            } catch (_: Exception) {
                                 null
                             } ?: phoneAccounts.firstOrNull()
 
@@ -161,7 +159,7 @@ class MainModel(application: Application): AndroidViewModel(application) {
                             callMailbox = {
                                 try {
                                     startDial(telecomManager.getVoiceMailNumber(currentPhoneAccount!!))
-                                } catch (ex: Exception) {
+                                } catch (_: Exception) {
                                     Toast.makeText(getApplication(), R.string.dialer_start_call_failure, Toast.LENGTH_SHORT).show()
                                 }
                             },
@@ -213,7 +211,7 @@ class MainModel(application: Application): AndroidViewModel(application) {
                     currentPhoneAccountLive.value = null
                     activityCommandChannelInternal.send(ActivityCommand.LaunchCallScreen)
                 }
-            } catch (ex: SecurityException) {
+            } catch (_: SecurityException) {
                 Toast.makeText(getApplication(), R.string.dialer_start_call_failure, Toast.LENGTH_SHORT).show()
             }
         }
