@@ -1,6 +1,6 @@
 /*
  * wivewa-dialer-android - a dialer application for Android with APIs
- * Copyright (C) 2023 Jonas Lochmann
+ * Copyright (C) 2023 - 2026 Jonas Lochmann
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -72,10 +72,17 @@ abstract class DialerNotificationListenerService: Service() {
 
             this@DialerNotificationListenerService.onCallEnded(callInfo)
         }
+
+        override fun queryContactName(phoneNumber: String?): String? = phoneNumber?.let {
+            checkCaller()
+
+            this@DialerNotificationListenerService.queryContactName(it)
+        }
     }
 
     abstract fun onCallUpdated(callInfo: CallInfo)
     abstract fun onCallEnded(callInfo: CallInfo)
+    abstract fun queryContactName(phoneNumber: String): String?
 
     fun enhanceCall(callInfo: CallInfo, extras: CallExtras) {
         client.enhanceCall(callInfo.id, extras) {/* ignore result */}

@@ -1,6 +1,6 @@
 /*
  * wivewa-dialer-android - a dialer application for Android with APIs
- * Copyright (C) 2023 - 2025 Jonas Lochmann
+ * Copyright (C) 2023 - 2026 Jonas Lochmann
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -32,6 +32,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.cachedIn
+import de.wivewa.android.integration.dialer.server.helper.ListenerConnectionManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*
@@ -60,6 +61,9 @@ class CallLogModel(application: Application): AndroidViewModel(application) {
     private val recheckPermission = Channel<Unit>()
     private val statusInternal = MutableStateFlow(null as Status?)
     private val activityCommandInternal = Channel<ActivityCommand>()
+    private val listenerConnectionManager = ListenerConnectionManager(application).also {
+        it.start()
+    }
 
     private fun invalidate() {
         synchronized(activeSourceLock) {
@@ -87,7 +91,7 @@ class CallLogModel(application: Application): AndroidViewModel(application) {
     val pager = Pager(
         config = PagingConfig(25),
         pagingSourceFactory = {
-            CallLogPagingSource(application).also { new ->
+            CallLogPagingSource(application, listenerConnectionManager).also { new ->
                 synchronized(activeSourceLock) {
                     activeSources += new
                 }
@@ -131,6 +135,12 @@ class CallLogModel(application: Application): AndroidViewModel(application) {
                 }
             }
         }
+    }
+
+    override fun onCleared() {
+        super.onCleared()
+
+        listenerConnectionManager.stop()
     }
 
     init {
