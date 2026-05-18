@@ -32,6 +32,7 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.core.content.getSystemService
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import de.wivewa.android.integration.dialer.server.helper.ListenerConnectionManager
 import de.wivewa.dialer.R
 import de.wivewa.dialer.data.PhoneAccounts
 import de.wivewa.dialer.data.SystemContacts
@@ -79,11 +80,24 @@ class MainModel(application: Application): AndroidViewModel(application) {
     private val roleManager = application.getSystemService<RoleManager>()!!
     private val telecomManager = application.getSystemService<TelecomManager>()!!
     private val packageManager = application.packageManager
+    private val listenerConnectionManager = ListenerConnectionManager(application).also { it.start() }
 
     private val valueLive = MutableStateFlow(TextFieldValue())
-    private val valueContact: Flow<SystemContacts.Item?> = valueLive
+    private val valueContactName: Flow<String?> = valueLive
         .debounce(250)
-        .mapLatest { SystemContacts.query(application, it.text) }
+        .transformLatest {
+            val systemFlow = flow {
+                emit(null)
+                emit(SystemContacts.query(application, it.text)?.displayName)
+            }
+
+            val apiFlow = flow {
+                emit(null)
+                emit(listenerConnectionManager.queryNumber(it.text))
+            }
+
+            emitAll(systemFlow.combine(apiFlow) { system, api -> api ?: system })
+        }
         .distinctUntilChanged()
 
     private val activityCommandChannelInternal = Channel<ActivityCommand>()
@@ -117,9 +131,9 @@ class MainModel(application: Application): AndroidViewModel(application) {
 
                 emitAll(
                     combine(
-                        valueLive, valueContact, phoneAccountsLive, currentPhoneAccountLive,
+                        valueLive, valueContactName, phoneAccountsLive, currentPhoneAccountLive,
                         combine(showPhoneAccountDialogLive, hasCallsLive, hasContactAppLive) { a, b, c -> Triple(a, b, c) }
-                    ) { value, contact, phoneAccounts, currentPhoneAccount, multi1 ->
+                    ) { value, contactName, phoneAccounts, currentPhoneAccount, multi1 ->
                         val (showPhoneAccountDialog, hasCalls, hasContactApp) = multi1
 
                         val effectivePhoneAccount =
@@ -138,7 +152,7 @@ class MainModel(application: Application): AndroidViewModel(application) {
 
                         State.Dialpad(
                             value = value,
-                            contactName = contact?.displayName,
+                            contactName = contactName,
                             updateValue = { newValue -> valueLive.update { newValue } },
                             startDial = {
                                 val text = value.text
@@ -215,5 +229,11 @@ class MainModel(application: Application): AndroidViewModel(application) {
                 Toast.makeText(getApplication(), R.string.dialer_start_call_failure, Toast.LENGTH_SHORT).show()
             }
         }
+    }
+
+    override fun onCleared() {
+        super.onCleared()
+
+        listenerConnectionManager.stop()
     }
 }
