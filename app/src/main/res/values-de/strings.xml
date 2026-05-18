@@ -67,9 +67,9 @@
     </string>
     <string name="settings_api_empty">Sie haben keine App installiert, die als Integration aktiviert werden kann</string>
     <string name="settings_auto_audio_title">AA-Modus</string>
-    <string name="settings_auto_audio_description">Im AA-Modus wird versucht, die Audioeingabe und Audioausgabe auf Ihr Gerät umzustellen, wenn Sie am Gerät abheben</string>
+    <string name="settings_auto_audio_description">Verwende Mikrofon und Lautsprecher des Gerätes, wenn an diesem abgehoben wird (nützlich bei verbundenen Headsets, Freisprecheinrichtungen, …)</string>
     <string name="settings_cb_title">Komplizierte CBs (Rückrufe)</string>
-    <string name="settings_cb_description">Bei Anrufen über die Anrufliste nicht automatisch die Verbindung verwenden, über die der ursprünglichen Anruf erfolgte</string>
+    <string name="settings_cb_description">Bei Anrufen über die Anrufliste Systemeinstellung für Anrufe beachten, anstelle der zuvor genutzten Rufnummer</string>
     <string name="contacts_title">Kontakte</string>
     <string name="contacts_error_toast">Aufruf fehlgeschlagen</string>
     <string name="api_request_text_prefix">Zulassen, dass</string>>

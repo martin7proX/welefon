@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
@@ -56,10 +57,11 @@ fun AutoAudioCard(settings: AppSettings) {
             ) {
                 Text(
                     stringResource(R.string.settings_auto_audio_title),
-                    style = MaterialTheme.typography.headlineMedium
+                    style = MaterialTheme.typography.headlineMedium,
+                    modifier = Modifier.weight(1f)
                 )
 
-                Spacer(modifier = Modifier.weight(1.0f))
+                Spacer(modifier = Modifier.width(8.dp))
 
                 Switch(checked = currentValue, onCheckedChange = { value ->
                     currentValue = value
