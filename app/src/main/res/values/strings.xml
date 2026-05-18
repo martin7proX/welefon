@@ -48,6 +48,7 @@
     <string name="call_log_type_rejected">rejected</string>
     <string name="call_log_action_clipboard">Copy phone number</string>
     <string name="call_log_action_clipboard_data_type">Phone number</string>
+    <string name="call_log_action_edit">Edit</string>
     <string name="call_log_action_call">Start call</string>
     <string name="call_log_action_delete">Delete</string>
     <string name="call_log_clear_title">Clear call log</string>
