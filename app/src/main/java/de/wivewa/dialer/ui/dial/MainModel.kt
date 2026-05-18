@@ -26,6 +26,7 @@ import android.os.Bundle
 import android.telecom.PhoneAccount
 import android.telecom.PhoneAccountHandle
 import android.telecom.TelecomManager
+import android.util.Log
 import android.widget.Toast
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
@@ -33,6 +34,7 @@ import androidx.core.content.getSystemService
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import de.wivewa.android.integration.dialer.server.helper.ListenerConnectionManager
+import de.wivewa.dialer.BuildConfig
 import de.wivewa.dialer.R
 import de.wivewa.dialer.data.PhoneAccounts
 import de.wivewa.dialer.data.SystemContacts
@@ -47,6 +49,10 @@ import kotlinx.coroutines.launch
 
 @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
 class MainModel(application: Application): AndroidViewModel(application) {
+    companion object {
+        private const val LOG_TAG = "MainModel"
+    }
+
     sealed class State {
         data class MissingRole(
             val request: () -> Unit
@@ -93,7 +99,14 @@ class MainModel(application: Application): AndroidViewModel(application) {
 
             val apiFlow = flow {
                 emit(null)
-                emit(listenerConnectionManager.queryNumber(it.text))
+
+                try {
+                    emit(listenerConnectionManager.queryNumber(it.text))
+                } catch (ex: Exception) {
+                    if (BuildConfig.DEBUG) {
+                        Log.d(LOG_TAG, "queryNumber failed", ex)
+                    }
+                }
             }
 
             emitAll(systemFlow.combine(apiFlow) { system, api -> api ?: system })
