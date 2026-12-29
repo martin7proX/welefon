@@ -17,6 +17,7 @@
 package de.wivewa.dialer.ui.call
 
 import android.app.PendingIntent
+import android.content.res.Configuration
 import android.telecom.Call
 import android.telecom.PhoneAccount
 import android.telecom.PhoneAccountHandle
@@ -40,6 +41,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -65,6 +67,7 @@ fun CallScreen(
     getPhoneAccount: (PhoneAccountHandle) -> PhoneAccount
 ) {
     var overlay by remember { mutableStateOf(null as InCallScreenOverlay?) }
+    val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
 
     val (color, contentColor) =
         if (call?.phoneAccountColor == null || call.phoneAccountColor == 0)
@@ -84,7 +87,7 @@ fun CallScreen(
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .windowInsetsPadding(WindowInsets.safeDrawing)
-                .padding(16.dp, 32.dp)
+                .padding(horizontal = 16.dp, vertical = if (isLandscape) 4.dp else 32.dp)
         ) {
             val context = LocalContext.current
 
@@ -140,7 +143,7 @@ fun CallScreen(
                     },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .sizeIn(maxHeight = 256.dp)
+                        .sizeIn(maxHeight = if (isLandscape) 96.dp else 256.dp)
                         .verticalScroll(rememberScrollState())
                 )
             }
@@ -309,6 +312,7 @@ fun RowScope.InCallAction(
     enabled: Boolean
 ) {
     val density = LocalContext.current.resources.displayMetrics.density
+    val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     var radius by remember { mutableStateOf(16.dp) }
 
     val tint =
@@ -335,8 +339,8 @@ fun RowScope.InCallAction(
                     onClickLabel = clickLabel,
                     onClick = clickAction
                 )
-                .padding(8.dp, 16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+                .padding(horizontal = 8.dp, vertical = if (isLandscape) 4.dp else 16.dp),
+            verticalArrangement = Arrangement.spacedBy(if (isLandscape) 2.dp else 8.dp)
         ) {
             Crossfade(
                 targetState = active,
@@ -350,16 +354,20 @@ fun RowScope.InCallAction(
                         imageVector = icon,
                         contentDescription = label,
                         tint = tint,
-                        modifier = Modifier.padding(8.dp)
+                        modifier = Modifier
+                            .padding(if (isLandscape) 4.dp else 8.dp)
+                            .size(if (isLandscape) 20.dp else 24.dp)
                     )
                 }
             }
 
-            Text(
-                label,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth()
-            )
+            if (!isLandscape) {
+                Text(
+                    label,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
         }
     }
 }
