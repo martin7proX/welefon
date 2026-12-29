@@ -1,4 +1,4 @@
-name: Build APK
+name: Build Signed APK
 on: [push]
 jobs:
   build:
@@ -9,8 +9,16 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
-      - run: chmod +x gradlew && ./gradlew assembleDebug
+      - name: Decode Keystore
+        run: echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > release.jks
+      - name: Build & Sign APK
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease
+          BUILD_TOOLS=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -n 1)
+          $BUILD_TOOLS/zipalign -v -p 4 app/build/outputs/apk/release/app-release-unsigned.apk app-aligned.apk
+          $BUILD_TOOLS/apksigner sign --ks release.jks --ks-pass pass:${{ secrets.KEYSTORE_PASSWORD }} --ks-key-alias ${{ secrets.KEY_ALIAS }} --key-pass pass:${{ secrets.KEY_PASSWORD }} --out welefon-signed.apk app-aligned.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: welefon-upraveny
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: welefon-signed
+          path: welefon-signed.apk
