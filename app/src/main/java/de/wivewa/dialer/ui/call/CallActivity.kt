@@ -23,25 +23,20 @@ import android.content.Intent
 import android.os.Build.VERSION
 import android.os.Build.VERSION_CODES
 import android.os.Bundle
-import android.os.PowerManager
 import android.telecom.PhoneAccount
 import android.telecom.PhoneAccountHandle
 import android.telecom.TelecomManager
+import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.core.content.getSystemService
-import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
-import de.wivewa.dialer.BuildConfig
 import de.wivewa.dialer.theme.WivewaDialerTheme
 import de.wivewa.dialer.ui.dial.MainActivity
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 
@@ -53,6 +48,19 @@ class CallActivity: ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+
+        if (VERSION.SDK_INT >= VERSION_CODES.O_MR1) {
+            setShowWhenLocked(true)
+            setTurnScreenOn(true)
+        } else {
+            @Suppress("DEPRECATION")
+            window.addFlags(
+                WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or
+                WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
+            )
+        }
+
         telecomManager = getSystemService()
 
         lifecycleScope.launch {
@@ -61,32 +69,6 @@ class CallActivity: ComponentActivity() {
                 .distinctUntilChanged()
                 .debounce(1000)
                 .collect { if (it) finish() }
-        }
-
-        lifecycleScope.launch {
-            val powerManager = getSystemService<PowerManager>()!!
-            val lock = powerManager.newWakeLock(PowerManager.PROXIMITY_SCREEN_OFF_WAKE_LOCK, "${BuildConfig.APPLICATION_ID}:CallActivity")
-
-            lock.setReferenceCounted(false)
-
-            @OptIn(ExperimentalCoroutinesApi::class)
-            lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                model.state
-                    .map { it.enableProximitySensor }
-                    .distinctUntilChanged()
-                    .transformLatest<_, Unit> {shouldLock ->
-                        try {
-                            if (shouldLock) while (true) {
-                                lock.acquire(1000 * 60 * 15)
-
-                                delay(1000 * 60 * 5)
-                            }
-                        } finally {
-                            lock.release()
-                        }
-                    }
-                    .collect()
-            }
         }
 
         setContent {
